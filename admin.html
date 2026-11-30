@@ -235,6 +235,15 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
         </div>
         <div class="row" style="margin-top:10px"><button id="saveBonusTurnoverBtn" class="btn primary" type="button">💾 Save Turnover Setting</button><span id="bonusTurnoverStatus" style="font-size:12px;color:var(--muted)"></span></div>
       </div>
+      <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+        <h3 style="margin:0 0 6px">💳 Deposit Turnover Control</h3>
+        <div class="notice" style="margin-bottom:10px">কেউ ডিপোজিট করলে (অ্যাডমিন Approve করার পর) তাকে উইথড্র করার আগে <b>ডিপোজিটের অঙ্ক × এই multiplier</b> সমান বেট ধরতে হবে। এটা বোনাস টার্নওভারের সাথে একই "বাকি টার্নওভার"-এ যোগ হয়। ১× মানে ৳৫০০ ডিপোজিটে ৳৫০০ বেট। ০ দিলে ডিপোজিট টার্নওভার বন্ধ। শুধু পরের Approve থেকে প্রযোজ্য, আগের ডিপোজিট বদলায় না।</div>
+        <div class="form">
+          <div class="field"><label>Deposit turnover multiplier (×)</label><input id="depositTurnoverMultiplierInput" type="number" min="0" max="100" step="0.5" value="1"></div>
+          <div class="field"><label>Current setting</label><input id="depositTurnoverCurrent" type="text" value="1×" readonly></div>
+        </div>
+        <div class="row" style="margin-top:10px"><button id="saveDepositTurnoverBtn" class="btn primary" type="button">💾 Save Deposit Turnover</button><span id="depositTurnoverStatus" style="font-size:12px;color:var(--muted)"></span></div>
+      </div>
     </div>
     <div class="card section"><input id="userSearch" class="search" placeholder="Search by email, phone or UID…"><div class="table-wrap"><table class="table"><thead><tr><th>User</th><th>Phone Number</th><th>Balance</th><th>Bonus Turnover</th><th>Games</th><th>Wins</th><th>Boxing</th><th>Last activity</th><th>Action</th></tr></thead><tbody id="usersBody"></tbody></table></div></div>
   </section>
@@ -500,7 +509,6 @@ $("giveAllBonusBtn").onclick=async()=>{
   const entries=Object.keys(users);
   if(!entries.length){toast("No users found");return}
   if(!confirm(`Give ${n} bonus coins to all ${entries.length} users?`))return;
-  if(String(prompt("সবাইকে বোনাস দিতে বড় অক্ষরে ALL লিখুন")||"").trim().toUpperCase()!=="ALL"){toast("বাতিল করা হয়েছে — কাউকে বোনাস দেওয়া হয়নি");return}
   const now=Date.now(), updates={};
   entries.forEach(uid=>{
     const bonusId=db.ref("users/"+uid+"/bonuses").push().key;
@@ -584,6 +592,61 @@ window.adminToggleWalletBlock=async function(uid){
   }catch(e){toast("Failed: "+(e.message||e))}
 };
 window.viewUser=uid=>{const u=users[uid]||{},t=u.bonusTurnover||{},req=Math.max(0,Number(t.required||0)),done=Math.min(req,Math.max(0,Number(t.completed||0))),left=Math.max(0,req-done),phone=String(u.phone||u.phoneNumber||walletPhone(uid)).trim(),phoneHtml=phone?`<a href="tel:${esc(phone)}" style="color:#67a8ff;font-weight:900">📞 ${esc(phone)} — কল করুন</a>`:'Not provided';$("userDetails").innerHTML=`<div class="notice"><b>${esc(u.email||"—")}</b><br>UID: ${esc(uid)}<br>Phone: ${phoneHtml}<br>${walletPanel(uid)}Balance: ${money(u.balance)}<br>Aviator: ${u.wins||0} wins / ${u.games||0} games<br>Boxing King: ${u.boxingKingWins||0} wins / ${u.boxingKingGames||0} games<br><hr style="border-color:var(--line)"><b>Bonus Turnover</b><br>Status: ${req?(left<=0?'Complete':'Pending'):'No active turnover'}<br>Required: ${money(req)}<br>Completed: ${money(done)}<br>Remaining: ${money(left)}<br>Multiplier at claim: ${t.multiplier?esc(t.multiplier)+'×':'—'}</div>`;$("userModal").classList.remove("hidden")};
+function withdrawText(id){
+  var r=withdrawals[id]; if(!r) return "";
+  var u=users[r.uid]||{};
+  var phone=String(u.phone||u.phoneNumber||walletPhone(r.uid)||"").trim();
+  var method=String(r.method||"").toLowerCase()==="nagad"?"Nagad":"bKash";
+  var when=r.timestamp?new Date(Number(r.timestamp)).toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+  var lines=["💸 উইথড্র রিকোয়েস্ট","━━━━━━━━━━━━","👤 ইউজার: "+(r.email||r.uid||"—")];
+  if(phone) lines.push("📱 ফোন: "+phone);
+  lines.push("💰 পরিমাণ: ৳"+Number(r.amount||0).toLocaleString("en-US"));
+  lines.push("🏦 মাধ্যম: "+method);
+  lines.push("🔢 টাকা পাঠাতে হবে: "+(r.accountNo||"—"));
+  lines.push("🕒 সময়: "+when);
+  lines.push("🆔 রিকোয়েস্ট ID: "+id);
+  lines.push("📌 অবস্থা: "+(r.status||"pending"));
+  var res=r.reservation;
+  if(res&&res.depositId){
+    var d=deposits[res.depositId];
+    lines.push("🔗 ম্যাচ হওয়া ডিপোজিট: "+(d?((d.trxId||"—")+" • ৳"+Number(d.amount||0).toLocaleString("en-US")+" • "+(d.email||"")+" ("+(d.status||"pending")+")"):(res.depositId+" (প্রসেস হয়েছে)")));
+  }
+  return lines.join("\n");
+}
+function copyText(t){
+  if(!t) return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){toast("কপি হয়েছে ✅");},function(){fallbackCopy(t);});
+  }else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  var ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("কপি হয়েছে ✅"); }catch(_){ toast("কপি করা যায়নি"); }
+  ta.remove();
+}
+function depositText(id){
+  var r=deposits[id]; if(!r) return "";
+  var u=users[r.uid]||{};
+  var phone=String(u.phone||u.phoneNumber||walletPhone(r.uid)||"").trim();
+  var method=String(r.method||"").toLowerCase()==="nagad"?"Nagad":"bKash";
+  var when=r.timestamp?new Date(Number(r.timestamp)).toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+  var lines=["💰 ডিপোজিট রিকোয়েস্ট","━━━━━━━━━━━━","👤 ইউজার: "+(r.email||r.uid||"—")];
+  if(phone) lines.push("📱 ফোন: "+phone);
+  lines.push("💵 পরিমাণ: ৳"+Number(r.amount||0).toLocaleString("en-US"));
+  lines.push("🏦 মাধ্যম: "+method);
+  lines.push("🔖 TrxID: "+(r.trxId||"—"));
+  if(r.shownNumber){
+    var src=r.numberSource==="withdrawal"?"Withdraw ম্যাচ"+((withdrawals[r.matchedWithdrawalId]||{}).email?" • "+withdrawals[r.matchedWithdrawalId].email:""):"প্যানেলের নম্বর";
+    lines.push("💳 যে নম্বর দেখানো হয়েছিল: "+r.shownNumber+" ("+src+")");
+  }
+  lines.push("🕒 সময়: "+when);
+  lines.push("🆔 রিকোয়েস্ট ID: "+id);
+  lines.push("📌 অবস্থা: "+(r.status||"pending"));
+  return lines.join("\n");
+}
+window.copyDeposit=function(id){ copyText(depositText(id)); };
+window.copyWithdraw=function(id){ copyText(withdrawText(id)); };
 function wdMatchInfo(r){
   // Which deposit (if any) was matched to this withdrawal. Players never see this - only the admin.
   var res=r.reservation; if(!res) return "";
@@ -613,8 +676,8 @@ function depTrxCell(r){
   return html+"<div class=\"dep-num\">💳 "+shown+" "+tag+"</div>"+(r.matchConflict?"<div class=\"dep-num\" style=\"white-space:normal\"><span class=\"badge bad\">⚠️ ম্যাচ সংঘর্ষ — নম্বরটি আরেকজনের কাছেও ছিল</span></div>":"");
 }
 function renderRequests(){
- const dep=Object.entries(deposits).reverse();$("depositsBody").innerHTML=dep.map(([id,r])=>`<tr><td>${esc(r.email||r.uid||"—")}</td><td>${money(r.amount)}</td><td>${esc(r.method)}</td><td>${depTrxCell(r)}</td><td><span class="badge ${r.status==="approved"?"ok":r.status==="rejected"?"bad":"warn"}">${esc(r.status||"pending")}</span></td><td>${(r.status && r.status!=="pending")?"—":`<button class="btn primary" data-request-id="${esc(id)}" onclick="requestAction('deposits','${esc(id)}','approved')">Approve</button> <button class="btn danger" data-request-id="${esc(id)}" onclick="requestAction('deposits','${esc(id)}','rejected')">Reject</button>`}</td></tr>`).join("")||`<tr><td colspan="6">No deposit requests.</td></tr>`;
- const wd=Object.entries(withdrawals).filter(([id,r])=>r&&r.amount!==undefined&&r.amount!==null).reverse();$("withdrawalsBody").innerHTML=wd.map(([id,r])=>`<tr><td>${esc(r.email||r.uid||"—")}</td><td>${money(r.amount)}</td><td>${esc(r.method)}</td><td>${esc(r.accountNo||"—")}</td><td><span class="badge ${r.status==="approved"?"ok":r.status==="rejected"?"bad":"warn"}">${esc(r.status||"pending")}</span>${wdMatchInfo(r)}</td><td>${(r.status && r.status!=="pending")?"—":`<button class="btn primary" data-request-id="${esc(id)}" onclick="requestAction('withdrawals','${esc(id)}','approved')">Approve</button> <button class="btn danger" data-request-id="${esc(id)}" onclick="requestAction('withdrawals','${esc(id)}','rejected')">Reject</button>`}</td></tr>`).join("")||`<tr><td colspan="6">No withdrawal requests.</td></tr>`;
+ const dep=Object.entries(deposits).reverse();$("depositsBody").innerHTML=dep.map(([id,r])=>`<tr><td>${esc(r.email||r.uid||"—")}</td><td>${money(r.amount)}</td><td>${esc(r.method)}</td><td>${depTrxCell(r)}</td><td><span class="badge ${r.status==="approved"?"ok":r.status==="rejected"?"bad":"warn"}">${esc(r.status||"pending")}</span></td><td>${(r.status && r.status!=="pending")?"—":`<button class="btn primary" data-request-id="${esc(id)}" onclick="requestAction('deposits','${esc(id)}','approved')">Approve</button> <button class="btn danger" data-request-id="${esc(id)}" onclick="requestAction('deposits','${esc(id)}','rejected')">Reject</button>`}<div style="margin-top:6px;white-space:nowrap"><button class="btn" type="button" onclick="copyDeposit('${esc(id)}')">📋 কপি</button></div></td></tr>`).join("")||`<tr><td colspan="6">No deposit requests.</td></tr>`;
+ const wd=Object.entries(withdrawals).filter(([id,r])=>r&&r.amount!==undefined&&r.amount!==null).reverse();$("withdrawalsBody").innerHTML=wd.map(([id,r])=>`<tr><td>${esc(r.email||r.uid||"—")}</td><td>${money(r.amount)}</td><td>${esc(r.method)}</td><td>${esc(r.accountNo||"—")}</td><td><span class="badge ${r.status==="approved"?"ok":r.status==="rejected"?"bad":"warn"}">${esc(r.status||"pending")}</span>${wdMatchInfo(r)}</td><td>${(r.status && r.status!=="pending")?"—":`<button class="btn primary" data-request-id="${esc(id)}" onclick="requestAction('withdrawals','${esc(id)}','approved')">Approve</button> <button class="btn danger" data-request-id="${esc(id)}" onclick="requestAction('withdrawals','${esc(id)}','rejected')">Reject</button>`}<div style="margin-top:6px;white-space:nowrap"><button class="btn" type="button" onclick="copyWithdraw('${esc(id)}')">📋 কপি</button></div></td></tr>`).join("")||`<tr><td colspan="6">No withdrawal requests.</td></tr>`;
 }
 window.requestAction=async(type,id,status)=>{
   if(status!=="approved" && status!=="rejected"){toast("Invalid request action");return}
@@ -648,40 +711,38 @@ window.requestAction=async(type,id,status)=>{
         throw new Error("Invalid deposit request");
       }
 
-      // Credit the balance and stamp the cooldown in ONE user transaction so the
-      // deposit cannot be credited successfully while lastDepositAt fails to save.
-      // Use Firebase's server-time offset so the stored timestamp is aligned with
-      // the same clock used by the user-side countdown.
-      let serverOffset=0;
+      // Credit the balance and add the deposit turnover requirement in ONE user transaction.
+      // (There is no 6-hour lock any more; the turnover rule replaces it.)
+      const approvedAt=Date.now();
+      // Deposit turnover: the player must bet (deposit × multiplier) before withdrawing. It is added to the same
+      // "remaining turnover" as the bonus turnover. The multiplier is set in Users → Deposit Turnover Control (default 1×).
+      let depMult=1;
       try{
-        const offsetSnap=await db.ref('.info/serverTimeOffset').once('value');
-        serverOffset=Number(offsetSnap.val()||0);
-        if(!Number.isFinite(serverOffset)) serverOffset=0;
-      }catch(_){ serverOffset=0; }
-      const approvedAt=Date.now()+serverOffset;
-      const DEPOSIT_TURNOVER_MULTIPLIER=1; // 1x: turnover = deposit amount
+        const dm=(await db.ref("config/depositTurnoverMultiplier").once("value")).val();
+        if(dm!==null && dm!==undefined && Number.isFinite(Number(dm)) && Number(dm)>=0) depMult=Number(dm);
+      }catch(_){ depMult=1; }
       const balanceResult=await db.ref(`users/${uid}`).transaction(u=>{
         const user=Object.assign({},u||{});
         const currentBalance=Number(user.balance||0);
         if(!Number.isFinite(currentBalance)){ return; }
         user.balance=currentBalance+amount;
-        user.lastDepositAt=approvedAt;
-        // Deposit turnover: deposit amount x DEPOSIT_TURNOVER_MULTIPLIER must be wagered before withdrawal.
-        const dt=user.bonusTurnover||{};
-        const reqOld=Math.max(0,Number(dt.required||0));
-        const doneOld=Math.min(reqOld,Math.max(0,Number(dt.completed||0)));
-        const addReq=Number((amount*DEPOSIT_TURNOVER_MULTIPLIER).toFixed(2));
-        const reqNew=Number((reqOld+addReq).toFixed(2));
-        user.bonusTurnover=Object.assign({},dt,{required:reqNew,completed:doneOld,remaining:Number(Math.max(0,reqNew-doneOld).toFixed(2)),status:"pending",depositTurnoverTotal:Number((Number(dt.depositTurnoverTotal||0)+addReq).toFixed(2)),lastDepositTurnoverAt:approvedAt,updatedAt:approvedAt});
+        if(depMult>0){
+          const t=user.bonusTurnover||{};
+          const oldRequired=Math.max(0,Number(t.required||0));
+          const oldCompleted=Math.min(oldRequired,Math.max(0,Number(t.completed||0)));
+          const required=Number((oldRequired+amount*depMult).toFixed(2));
+          const completed=Math.min(required,oldCompleted);
+          user.bonusTurnover=Object.assign({},t,{required:required,completed:completed,remaining:Number(Math.max(0,required-completed).toFixed(2)),status:completed>=required?"complete":"pending",depositMultiplier:depMult,updatedAt:approvedAt});
+        }
         return user;
       });
       if(!balanceResult.committed){
-        throw new Error("Balance/cooldown update was not committed");
+        throw new Error("Balance/turnover update was not committed");
       }
       await db.ref(path+"/balanceCredited").set(true);
     }
 
-    // Withdrawal approvals must respect the same independent locks as the user page.
+    // Withdrawal approvals must respect the same turnover rule as the user page.
     // If balance is below ৳1, the agreed policy completes any outstanding bonus turnover.
     if(status==="approved" && type==="withdrawals"){
       const uid=String(processed.uid||"");
@@ -696,13 +757,6 @@ window.requestAction=async(type,id,status)=>{
         const normalized=await userRef.transaction(u=>{
           if(!u)return;
           let changed=false;
-          // Low main balance cancels the current deposit lock. A future approved deposit
-          // stamps a new lastDepositAt and starts a fresh 6-hour cooldown.
-          if(Number(u.balance||0)<1 && Number(u.lastDepositAt||0)>0){
-            u.lastDepositAt=0;
-            u.depositCooldownClearedByLowBalanceAt=now;
-            changed=true;
-          }
           const t=u.bonusTurnover||{};
           const required=Math.max(0,Number(t.required||0));
           const completed=Math.min(required,Math.max(0,Number(t.completed||0)));
@@ -718,19 +772,7 @@ window.requestAction=async(type,id,status)=>{
       const required=Math.max(0,Number(turnover.required||0));
       const completed=Math.min(required,Math.max(0,Number(turnover.completed||0)));
       if(turnover.status==="pending" && required-completed>0){
-        throw new Error("Bonus turnover is still pending: ৳"+(required-completed).toFixed(2)+" remaining. Withdrawal approval blocked.");
-      }
-      const lastDepositAt=Number(user.lastDepositAt||0);
-      const cooldownLeft=lastDepositAt+6*60*60*1000-now;
-      // The user page already enforces the 6-hour lock at the moment the request is made.
-      // So here the lock only applies if the withdrawal was requested AFTER the last approved deposit.
-      // A request made before that deposit (the deposit was approved later) must not be blocked by it.
-      const requestedAt=Number(processed.timestamp||0);
-      const requestedBeforeDeposit=requestedAt>0 && lastDepositAt>0 && requestedAt < lastDepositAt-120000;   // 2-minute tolerance for phone clocks
-      if(lastDepositAt>0 && cooldownLeft>0 && !requestedBeforeDeposit){
-        const mins=Math.ceil(cooldownLeft/60000);
-        const fmtT=function(t){try{return new Date(t).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});}catch(_){return String(t);}};
-        throw new Error("Deposit 6-hour lock is active for this user (about "+mins+" minutes left). Last deposit approved: "+fmtT(lastDepositAt)+" • this withdrawal requested: "+(requestedAt?fmtT(requestedAt):"unknown")+". Approval blocked.");
+        throw new Error("Turnover (bonus + deposit) is still pending: ৳"+(required-completed).toFixed(2)+" remaining. Withdrawal approval blocked.");
       }
     }
 
@@ -854,6 +896,26 @@ $("saveBonusTurnoverBtn").onclick=async()=>{
   }catch(e){status.textContent="❌ Save failed: "+(e.message||e);status.style.color="#ff9aa4";}
   finally{btn.disabled=false;}
 };
+
+// ===== Deposit turnover multiplier (config/depositTurnoverMultiplier) =====
+$("saveDepositTurnoverBtn").onclick=async()=>{
+  const input=$("depositTurnoverMultiplierInput"),btn=$("saveDepositTurnoverBtn"),status=$("depositTurnoverStatus");
+  const n=Number(input.value);
+  if(!Number.isFinite(n)||n<0||n>100||Math.round(n*2)!==n*2){status.textContent="০ থেকে ১০০-এর মধ্যে দিন (০, ০.৫, ১, ২ ...)।";status.style.color="#ff9aa4";return;}
+  btn.disabled=true;status.textContent="Saving…";status.style.color="var(--muted)";
+  try{
+    await db.ref("config/depositTurnoverMultiplier").set(n);
+    await audit("update_deposit_turnover_multiplier","config/depositTurnoverMultiplier",JSON.stringify({multiplier:n}));
+    status.textContent="✅ Saved — পরের ডিপোজিট Approve থেকে প্রযোজ্য।";status.style.color="var(--accent)";
+    toast("Deposit turnover multiplier saved");
+  }catch(e){status.textContent="❌ Save failed: "+(e.message||e);status.style.color="#ff9aa4";}
+  finally{btn.disabled=false;}
+};
+function renderDepositTurnover(v){
+  var n=(v===null||v===undefined||!Number.isFinite(Number(v))||Number(v)<0)?1:Number(v);
+  if(document.activeElement!==$("depositTurnoverMultiplierInput")) $("depositTurnoverMultiplierInput").value=String(n);
+  $("depositTurnoverCurrent").value=n>0?(n+"×"):"বন্ধ (0)";
+}
 
 // ===== Registration bonus control (config/registrationBonus) =====
 var regBonus={};
@@ -1043,6 +1105,7 @@ function startRequestListeners(){
     if(typeof render === "function") render();
   });
   db.ref("config/registrationBonus").on("value",snap=>{ regBonus=snap.val()||{}; renderRegBonus(); });
+  db.ref("config/depositTurnoverMultiplier").on("value",snap=>{ renderDepositTurnover(snap.val()); });
   db.ref("wallets").on("value",snap=>{ wallets=snap.val()||{}; if(typeof render==="function") render(); });
   db.ref("walletBlocked").on("value",snap=>{ walletBlocked=snap.val()||{}; });
   db.ref("adminRequests/withdrawals").on("value",snap=>{
