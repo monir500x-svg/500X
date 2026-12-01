@@ -171,6 +171,12 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
   
 </aside>
 <main class="main">
+<div id="adminSetupBanner" class="card" style="display:none;border-color:#ffc928;margin-bottom:14px">
+  <h2 style="margin-top:0">🔐 অ্যাডমিন সেটআপ (একবারের কাজ)</h2>
+  <div class="notice" id="adminSetupText" style="margin-bottom:10px">এখনও কোনো অ্যাডমিন নিবন্ধিত নেই। নিচের বাটন চাপলে <b>এই অ্যাকাউন্ট</b> অ্যাডমিন হিসেবে নিবন্ধিত হবে, আর এরপর অন্য কেউ এই পেজে ঢুকতে পারবে না। কাজটা নতুন Firebase Rules Publish করার <b>আগে</b> করতে হবে।</div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:10px">আপনার UID: <span id="adminSetupUid" style="color:#fff;word-break:break-all"></span> <button class="btn" type="button" id="adminSetupCopy" style="padding:3px 9px">📋</button></div>
+  <div class="row"><button class="btn primary" type="button" id="adminSetupBtn">✅ আমাকে অ্যাডমিন বানান</button><span id="adminSetupMsg" style="font-size:12px;color:var(--muted)"></span></div>
+</div>
 
 
 
@@ -1125,6 +1131,31 @@ $("adminLoginBtn").onclick=async()=>{
 };
 $("adminLoginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("adminLoginBtn").click()});
 
+function setupAdminBanner(user,setupMode,alreadyAdmin){
+  var box=$("adminSetupBanner"); if(!box) return;
+  $("adminSetupUid").textContent=user.uid;
+  $("adminSetupCopy").onclick=function(){copyText(user.uid);};
+  if(!setupMode){ box.style.display="none"; return; }   // an admin is already registered
+  box.style.display="block";
+  $("adminSetupBtn").disabled=false; $("adminSetupMsg").textContent="";
+  $("adminSetupBtn").onclick=async function(){
+    var btn=$("adminSetupBtn"), msg=$("adminSetupMsg");
+    if(!confirm("এই অ্যাকাউন্ট ("+(user.email||user.uid)+") অ্যাডমিন হিসেবে নিবন্ধন করবেন?\nএরপর শুধু এই অ্যাকাউন্টই অ্যাডমিন পেজে ঢুকতে পারবে।")) return;
+    btn.disabled=true; msg.style.color="var(--muted)"; msg.textContent="সেভ হচ্ছে…";
+    try{
+      var all=(await db.ref("admins").once("value")).val();
+      if(all&&Object.keys(all).length&&!all[user.uid]) throw new Error("অন্য একজন আগেই অ্যাডমিন হয়ে গেছেন।");
+      await db.ref("admins/"+user.uid).set(true);
+      var ok=(await db.ref("admins/"+user.uid).once("value")).val()===true;
+      if(!ok) throw new Error("সেভ হয়নি");
+      msg.style.color="var(--accent)"; msg.textContent="";
+      $("adminSetupText").innerHTML="✅ <b>হয়ে গেছে!</b> এই অ্যাকাউন্ট এখন অ্যাডমিন হিসেবে নিবন্ধিত। এবার নিরাপদে নতুন Firebase Rules Publish করা যাবে। (এই বাটন আর কাজ করবে না।)";
+      btn.style.display="none"; toast("অ্যাডমিন হিসেবে নিবন্ধিত ✅");
+    }catch(e){
+      btn.disabled=false; msg.style.color="#ff9aa4"; msg.textContent="❌ "+(e.message||e)+" (Rules এ লেখার অনুমতি নেই হতে পারে)";
+    }
+  };
+}
 auth.onAuthStateChanged(async user=>{
   $("adminEmail").textContent=user?(user.email||user.uid):"";
   $("adminLogin").style.display=user?"none":"grid";
@@ -1135,10 +1166,18 @@ auth.onAuthStateChanged(async user=>{
   // TRIAL SWITCH: set REQUIRE_ADMIN_FLAG to true when you are ready (after adding admins/{your UID} = true in the database).
   // While it is false, any account that logs in here gets the dashboard (the old behaviour).
   const REQUIRE_ADMIN_FLAG=false;
-  let isAdmin=!REQUIRE_ADMIN_FLAG;
-  if(REQUIRE_ADMIN_FLAG){
+  // Setup mode: while NO admin is registered yet (and the list can be read), the dashboard stays open so the
+  // owner can register himself with the banner below. As soon as one admin exists, only registered admins get in.
+  // If the list cannot be read (strict Rules), registration is required as well.
+  let adminsExist=false, listReadable=true;
+  try{ const all=(await db.ref("admins").once("value")).val(); adminsExist=!!(all&&Object.keys(all).length); }
+  catch(e){ listReadable=false; }
+  const needFlag=REQUIRE_ADMIN_FLAG||adminsExist||!listReadable;
+  let isAdmin=!needFlag;
+  if(needFlag){
     try{ isAdmin=(await db.ref("admins/"+user.uid).once("value")).val()===true; }catch(e){ isAdmin=false; }
   }
+  window.__gzSetupMode=!needFlag;
   if(!isAdmin){
     $("adminLogin").style.display="grid";
     const st=$("adminLoginStatus"); if(st) st.textContent="এই অ্যাকাউন্টটি অ্যাডমিন নয়। অ্যাক্সেস নেই।";
@@ -1146,6 +1185,7 @@ auth.onAuthStateChanged(async user=>{
     return;
   }
   $("app").style.display="grid";
+  setupAdminBanner(user,!needFlag,isAdmin&&needFlag);
   try{
     await loadAll();
     startRequestListeners();
