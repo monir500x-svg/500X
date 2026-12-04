@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Gaming Zone - Professional Game Lobby</title>
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://ff-to-gaming-4ea1b-default-rtdb.firebaseio.com" crossorigin>
+    <link rel="preconnect" href="https://kagaj-abhimaan-india-default-rtdb.firebaseio.com" crossorigin>
     <script>
     /* Low-RAM / slow-phone detection (<=2 GB RAM or <=4 CPU cores). Add ?lite=1 or ?lite=0 to the address to force it on or off. */
     (function(){try{var m=navigator.deviceMemory,c=navigator.hardwareConcurrency,q=/[?&]lite=(0|1)/.exec(location.search);
@@ -1209,9 +1209,9 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
                 <div class="form-group"><input type="email" id="auth-email" placeholder="Email Address" autocomplete="email" required></div>
                 <div class="form-group"><input type="password" id="auth-password" placeholder="Password" autocomplete="current-password" required></div>
                 <div class="form-group" id="auth-phone-wrap" style="display:none">
-                    <div class="kb-wallet-hint">📱 bKash বা Nagad: কমপক্ষে <b>একটি</b> নম্বর দিন (বাধ্যতামূলক)।<br>একবার দিলে নিজে বদলানো যাবে না।</div>
-                    <input type="tel" id="auth-bkash" placeholder="bKash নম্বর (01XXXXXXXXX)" inputmode="tel" autocomplete="tel" maxlength="16">
-                    <input type="tel" id="auth-nagad" placeholder="Nagad নম্বর (01XXXXXXXXX)" inputmode="tel" maxlength="16" style="margin-top:8px">
+                    <div class="kb-wallet-hint">🇮🇳 India UPI / Mobile: কমপক্ষে <b>একটি</b> UPI ID বা ১০ সংখ্যার মোবাইল নম্বর দিন (বাধ্যতামূলক)।<br>একবার দিলে নিজে বদলানো যাবে না।</div>
+                    <input type="text" id="auth-bkash" placeholder="UPI ID (যেমন: name@okicici বা 98XXXXXXXX)" autocomplete="off" maxlength="50">
+                    <input type="text" id="auth-nagad" placeholder="Paytm / বিকল্প UPI বা মোবাইল (ঐচ্ছিক)" autocomplete="off" maxlength="50" style="margin-top:8px">
                 </div>
                 <button type="button" class="av-btn av-btn-deposit kb-auth-submit" id="auth-submit-btn">Login</button>
                 <div class="kb-auth-switch"><span id="auth-switch-hint">নতুন সদস্য?</span> <a href="#" id="toggle-auth-mode">Create Account</a></div>
@@ -1230,9 +1230,9 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
         </div>
 
         <div class="dp-steps" aria-hidden="true">
-          <div class="dp-step on" id="dp-st1"><b>১</b><span>মাধ্যম ও Amount</span></div>
+          <div class="dp-step on" id="dp-st1"><b>১</b><span>UPI মাধ্যম ও Amount</span></div>
           <div class="dp-line"></div>
-          <div class="dp-step" id="dp-st2"><b>২</b><span>পেমেন্ট ও TrxID</span></div>
+          <div class="dp-step" id="dp-st2"><b>২</b><span>পেমেন্ট ও UTR</span></div>
         </div>
 
         <div class="wd-body">
@@ -1240,40 +1240,40 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             <div class="wd-label" style="margin-top:4px;">পেমেন্ট মাধ্যম নির্বাচন করুন</div>
             <div class="wd-methods">
               <button type="button" id="deposit-bkash-choice" class="deposit-method-choice wd-method wd-bkash active" data-method="bkash">
-                <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><polygon points="3,6 26,14 20,20 14,36 11,20" fill="#e2136e"/><polygon points="26,14 37,10 20,20" fill="#ff5fa2"/></svg>
-                <span>bKash</span><i class="wd-tick">✓</i>
+                <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><polygon points="10,28 20,9 24,20" fill="#097939"/><polygon points="16,31 26,12 30,23" fill="#ed752e"/></svg>
+                <span>GPay / PhonePe</span><i class="wd-tick">✓</i>
               </button>
               <button type="button" id="deposit-nagad-choice" class="deposit-method-choice wd-method wd-nagad" data-method="nagad">
-                <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#f26a21"/><circle cx="20" cy="20" r="8" fill="#fff" opacity=".9"/><circle cx="20" cy="20" r="4" fill="#e8281e"/></svg>
-                <span>নগদ</span><i class="wd-tick">✓</i>
+                <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#00baf2"/><text x="20" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">UPI</text></svg>
+                <span>Paytm / UPI</span><i class="wd-tick">✓</i>
               </button>
             </div>
 
-            <div class="wd-label">ডিপোজিট Amount লিখুন (৳)</div>
+            <div class="wd-label">ডিপোজিট Amount লিখুন (₹ INR)</div>
             <div class="wd-chips" id="dp-chips">
-              <button type="button" data-amt="50">50</button>
               <button type="button" data-amt="100">100</button>
               <button type="button" data-amt="200">200</button>
               <button type="button" data-amt="500">500</button>
               <button type="button" data-amt="1000">1,000</button>
+              <button type="button" data-amt="2000">2,000</button>
               <button type="button" data-amt="5000">5,000</button>
             </div>
             <div class="wd-amount-row">
-              <input type="number" id="deposit-amount" placeholder="যেমন: ৫০" value="" min="50" inputmode="numeric">
-              <div class="wd-amount-badge dp-badge">৳<span id="dp-amount-badge">0</span></div>
+              <input type="number" id="deposit-amount" placeholder="যেমন: ১০০" value="" min="50" inputmode="numeric">
+              <div class="wd-amount-badge dp-badge">₹<span id="dp-amount-badge">0</span></div>
             </div>
-            <div class="dp-hint">ন্যূনতম ডিপোজিট ৳50</div>
+            <div class="dp-hint">ন্যূনতম ডিপোজিট ₹50</div>
 
             <button type="button" class="wd-submit dp-submit" id="deposit-next-btn" disabled>
               <span>পরবর্তী ধাপ</span><span aria-hidden="true">➜</span>
             </button>
 
             <div class="wd-info dp-info">
-              <div class="wd-info-title">👑 সেরা ডিপোজিট সিস্টেম</div>
+              <div class="wd-info-title">👑 সেরা ভারতীয় UPI ডিপোজিট সিস্টেম</div>
               <ul>
-                <li><i>✓</i>bKash ও Nagad – দুইটিই আছে</li>
-                <li><i>✓</i>ন্যূনতম ডিপোজিট: ৳50</li>
-                <li><i>✓</i>TrxID দিয়ে সহজ রিকোয়েস্ট</li>
+                <li><i>✓</i>Google Pay, PhonePe, Paytm ও সব UPI অ্যাপ সাপোর্টেড</li>
+                <li><i>✓</i>ন্যূনতম ডিপোজিট: ₹50</li>
+                <li><i>✓</i>১২-ডিজিটের UTR নম্বর দিয়ে সহজ রিকোয়েস্ট</li>
                 <li><i>✓</i>ডিপোজিটের ১x টার্নওভার পূর্ণ হলে উত্তোলন (নিরাপত্তার জন্য)</li>
               </ul>
             </div>
@@ -1281,10 +1281,10 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
 
           <section id="deposit-step-two" class="hidden">
             <div class="dp-portal">
-              <div class="dp-portal-row"><span>পেমেন্ট করুন</span><strong id="deposit-portal-method">bKash</strong></div>
+              <div class="dp-portal-row"><span>পেমেন্ট করুন</span><strong id="deposit-portal-method">UPI (GPay / PhonePe)</strong></div>
               <div class="dp-portal-amt-label">পাঠানোর Amount</div>
-              <strong id="deposit-portal-amount" class="dp-portal-amt">৳50</strong>
-              <div class="dp-portal-amt-label">এই নম্বরে টাকা পাঠান</div>
+              <strong id="deposit-portal-amount" class="dp-portal-amt">₹100</strong>
+              <div class="dp-portal-amt-label">এই UPI ID / নম্বরে পেমেন্ট করুন</div>
               <div class="dp-number-box">
                 <strong id="deposit-portal-number">লোড হচ্ছে...</strong>
                 <button type="button" id="dp-copy-btn" class="dp-copy">📋 কপি</button>
@@ -1293,13 +1293,13 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             </div>
 
             <ol class="dp-how">
-              <li>আপনার bKash/Nagad অ্যাপ থেকে উপরের নম্বরে <b>Send Money</b> করুন।</li>
-              <li>পেমেন্ট শেষে পাওয়া <b>TrxID</b> কপি করুন।</li>
-              <li>নিচে TrxID দিয়ে রিকোয়েস্ট পাঠান।</li>
+              <li>আপনার <b>GPay / PhonePe / Paytm</b> অ্যাপ থেকে উপরের UPI ID-তে পেমেন্ট করুন।</li>
+              <li>পেমেন্ট শেষে পাওয়া ১২-ডিজিটের <b>UTR / Ref No.</b> কপি করুন।</li>
+              <li>নিচে UTR নম্বর দিয়ে রিকোয়েস্ট পাঠান।</li>
             </ol>
 
-            <div class="wd-label">ট্রানজেকশন আইডি (TrxID)</div>
-            <input type="text" id="deposit-trxid" class="wd-account" placeholder="ট্রানজেকশন আইডি (TrxID) দিন" required>
+            <div class="wd-label">UTR / রেফারেন্স নম্বর (১২ সংখ্যা)</div>
+            <input type="text" id="deposit-trxid" class="wd-account" placeholder="১২ সংখ্যার UTR নম্বর দিন (যেমন: 412345678901)" maxlength="24" required>
 
             <button type="button" class="wd-submit dp-submit" id="deposit-confirm-btn">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 12 22 3l-5 18-5-7-10-2Z" fill="#fff" opacity=".95"/></svg>
@@ -1336,20 +1336,20 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
 
                 <div class="wd-balance-pill">
                     <span>মেইন ব্যালেন্স</span>
-                    <b>৳<span id="wd-main-balance">0.00</span></b>
+                    <b>₹<span id="wd-main-balance">0.00</span></b>
                 </div>
 
                 <div class="wd-label">আবদ্ধ ওয়ালেট (<span id="wd-wallet-count">0</span>/2)</div>
                 <select id="withdraw-method" class="wd-hidden-select" tabindex="-1" aria-hidden="true">
-                    <option value="bkash">বিকাশ (Bkash)</option>
-                    <option value="nagad">নগদ (Nagad)</option>
+                    <option value="bkash">UPI ID (GPay / PhonePe)</option>
+                    <option value="nagad">Paytm / UPI Mobile</option>
                 </select>
                 <div class="wl-track" id="wl-track" aria-label="ওয়ালেট কার্ড"></div>
                 <div class="wl-dots" id="wl-dots"><i class="on"></i><i></i></div>
                 <div class="wl-selected" id="wd-account-label"></div>
                 <input type="hidden" id="withdraw-account">
 
-                <div class="wd-label">উত্তোলনের পরিমাণ লিখুন (৳)</div>
+                <div class="wd-label">উত্তোলনের পরিমাণ লিখুন (₹ INR)</div>
                 <div class="wd-chips" id="wd-chips">
                     <button type="button" data-amt="100">100</button>
                     <button type="button" data-amt="200">200</button>
@@ -1360,14 +1360,14 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
                 </div>
                 <div class="wd-amount-row">
                     <input type="number" id="withdraw-amount" placeholder="পরিমাণ লিখুন" min="100" inputmode="numeric">
-                    <div class="wd-amount-badge">৳<span id="wd-amount-badge">0</span></div>
+                    <div class="wd-amount-badge">₹<span id="wd-amount-badge">0</span></div>
                 </div>
 
 
                 <div class="wd-summary">
-                    <div class="wd-row"><span>🎁 বোনাস ব্যালেন্স:</span><b>৳<span id="wd-bonus-bal">0.00</span></b></div>
-                    <div class="wd-row"><span>🪙 উত্তোলন যোগ্য ব্যালেন্স:</span><b>৳<span id="wd-withdrawable">0.00</span></b></div>
-                    <div class="wd-row wd-row-ok"><span><i>✓</i> আপনার উত্তোলন সম্পন্ন হবে</span><b>৳<span id="wd-final">0.00</span></b></div>
+                    <div class="wd-row"><span>🎁 বোনাস ব্যালেন্স:</span><b>₹<span id="wd-bonus-bal">0.00</span></b></div>
+                    <div class="wd-row"><span>🪙 উত্তোলন যোগ্য ব্যালেন্স:</span><b>₹<span id="wd-withdrawable">0.00</span></b></div>
+                    <div class="wd-row wd-row-ok"><span><i>✓</i> আপনার উত্তোলন সম্পন্ন হবে</span><b>₹<span id="wd-final">0.00</span></b></div>
                 </div>
 
                 <div class="av-error-msg" id="withdraw-msg" style="color:#ef9a9a;"></div>
@@ -1378,15 +1378,15 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
                 </button>
 
                 <div class="wd-info">
-                    <div class="wd-info-title">👑 সেরা উত্তোলন সিস্টেম</div>
+                    <div class="wd-info-title">👑 সেরা ভারতীয় UPI উত্তোলন সিস্টেম</div>
                     <ul>
-                        <li><i>✓</i>bKash ও Nagad – দুইটিই আছে</li>
+                        <li><i>✓</i>GPay, PhonePe, Paytm ও সরাসরি UPI-তে পেমেন্ট</li>
                         <li><i>✓</i>সঠিক পরিমাণে দ্রুত উত্তোলন</li>
                         <li><i>✓</i>ডিপোজিটের ১x টার্নওভার (নিরাপত্তার জন্য)</li>
                         <li><i>✓</i>টার্নওভার (বোনাস + ডিপোজিট) পূর্ণ না হলে উত্তোলন বন্ধ থাকে</li>
-                        <li><i>✓</i>ন্যূনতম উত্তোলন: ৳100</li>
+                        <li><i>✓</i>ন্যূনতম উত্তোলন: ₹100</li>
                         <li><i>✓</i>সর্বোচ্চ উত্তোলন: সীমাহীন</li>
-                        <li><i>✓</i>উত্তোলন সময়: ১-২ মিনিট</li>
+                        <li><i>✓</i>উত্তোলন সময়: ১-৫ মিনিট</li>
                     </ul>
                 </div>
 
@@ -1451,17 +1451,26 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
 (function(){
   const $=id=>document.getElementById(id);
   const ORDER=['bkash','nagad'];
-  const NAME={bkash:'bKash',nagad:'নগদ (Nagad)'};
+  const NAME={bkash:'UPI ID (GPay/PhonePe)',nagad:'Paytm / UPI Mobile'};
   const LOGO={
-    bkash:'<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="rgba(255,255,255,.95)"/><polygon points="7,8 27,15 21,20.5 15.5,33 12.5,20" fill="#e2136e"/><polygon points="27,15 35,11.5 21,20.5" fill="#ff5fa2"/></svg>',
-    nagad:'<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="rgba(255,255,255,.95)"/><circle cx="20" cy="20" r="12.5" fill="#f26a21"/><circle cx="20" cy="20" r="6.2" fill="#fff"/><circle cx="20" cy="20" r="3" fill="#e8281e"/></svg>'
+    bkash:'<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="rgba(255,255,255,.95)"/><polygon points="10,28 20,9 24,20" fill="#097939"/><polygon points="16,31 26,12 30,23" fill="#ed752e"/></svg>',
+    nagad:'<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="rgba(255,255,255,.95)"/><circle cx="20" cy="20" r="12.5" fill="#00baf2"/><text x="20" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#002e6e">UPI</text></svg>'
   };
   window.gzWallets={}; window.gzWalletBlocked=false;
   let refs=[], lastSig='', raf=0, busy=false, activeIdx=0;
-  const mask=n=>'*******'+String(n||'').slice(-4);
+  const mask=n=>{ const s=String(n||''); if(s.includes('@')){ const [u,h]=s.split('@'); return (u.length>3?u.slice(0,2)+'***'+u.slice(-1):'***')+'@'+h; } return '******'+s.slice(-4); };
   const pad=x=>String(x).padStart(2,'0');
   const fmtDate=ts=>{ if(!ts) return ''; const d=new Date(Number(ts)); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); };
-  function normalize(s){ let d=String(s||'').replace(/[^0-9]/g,''); if(d.startsWith('880')&&d.length===13) d=d.slice(2); return /^01[3-9][0-9]{8}$/.test(d)?d:''; }
+  function normalize(s){
+    const raw=String(s||'').trim();
+    if(raw.includes('@')){
+      const upi=raw.toLowerCase().replace(/\s+/g,'');
+      return /^[a-z0-9._-]{2,50}@[a-z0-9.-]{2,30}$/.test(upi)?upi:'';
+    }
+    let d=raw.replace(/[^0-9]/g,'');
+    if(d.startsWith('91')&&d.length===12) d=d.slice(2);
+    return /^[6-9][0-9]{9}$/.test(d)?d:'';
+  }
 
   function cardHtml(p){
     const w=window.gzWallets[p], cls='wl-card wl-'+p;
@@ -1471,9 +1480,10 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
     if(window.gzWalletBlocked){
       return '<div class="'+cls+' wl-empty" data-p="'+p+'"><div class="wl-top">'+LOGO[p]+'<b>'+NAME[p]+'</b></div><div class="wl-lock">🔒 অ্যাডমিন নম্বর যোগ করা<br>বন্ধ রেখেছেন</div></div>';
     }
+    const ph = p==='bkash' ? 'name@okicici বা 98XXXXXXXX' : '98XXXXXXXX বা name@paytm';
     return '<div class="'+cls+' wl-empty" data-p="'+p+'"><div class="wl-top">'+LOGO[p]+'<b>'+NAME[p]+'</b></div><div class="wl-plus">＋</div>'
-      +'<input class="wl-input" id="wl-in-'+p+'" type="tel" inputmode="tel" maxlength="16" placeholder="01XXXXXXXXX" autocomplete="off">'
-      +'<button type="button" class="wl-save" data-save="'+p+'">নম্বর সেভ করুন</button>'
+      +'<input class="wl-input" id="wl-in-'+p+'" type="text" maxlength="50" placeholder="'+ph+'" autocomplete="off">'
+      +'<button type="button" class="wl-save" data-save="'+p+'">UPI / নম্বর সেভ করুন</button>'
       +'<div class="wl-note">⚠️ একবার সেভ করলে আপনি নিজে বদলাতে বা মুছতে পারবেন না।</div><div class="wl-msg" id="wl-msg-'+p+'"></div></div>';
   }
   function syncActive(){
@@ -1510,21 +1520,22 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
     if(window.gzWalletBlocked) return bad('অ্যাডমিন নম্বর যোগ করা বন্ধ রেখেছেন।');
     if(window.gzWallets[p]&&window.gzWallets[p].number) return;
     const num=normalize(input.value);
-    if(!num) return bad('সঠিক ১১ সংখ্যার নম্বর লিখুন (01XXXXXXXXX)।');
-    if(!confirm(NAME[p]+' নম্বর '+num+' সেভ করবেন?\n\nএকবার সেভ করলে আপনি নিজে আর বদলাতে বা মুছতে পারবেন না।')) return;
+    if(!num) return bad('সঠিক UPI ID (name@bank) অথবা ১০ সংখ্যার ভারতীয় নম্বর লিখুন।');
+    const idxKey=num.replace(/\./g,'_');
+    if(!confirm(NAME[p]+' ('+num+') সেভ করবেন?\n\nএকবার সেভ করলে আপনি নিজে আর বদলাতে বা মুছতে পারবেন না।')) return;
     busy=true; btn.disabled=true; msg.style.color='#fff3b0'; msg.textContent='সেভ হচ্ছে…';
     const uid=currentUser.uid; let reserved=false, saved=false;
     try{
-      if((await db.ref('walletBlocked/'+uid).once('value')).val()) throw new Error('অ্যাডমিন নম্বর যোগ করা বন্ধ রেখেছেন।');
-      if((await db.ref('wallets/'+uid+'/'+p).once('value')).exists()) throw new Error('এই মাধ্যমের নম্বর আগেই সেভ করা আছে।');
-      const tx=await db.ref('walletIndex/'+num).transaction(cur=>cur?(cur.uid===uid?cur:undefined):{uid:uid,at:Date.now()});
-      if(!tx.committed) throw new Error('এই নম্বর আগেই অন্য অ্যাকাউন্টে ব্যবহার করা হয়েছে।');
+      if((await db.ref('walletBlocked/'+uid).once('value')).val()) throw new Error('অ্যাডমিন ওয়ালেট যোগ করা বন্ধ রেখেছেন।');
+      if((await db.ref('wallets/'+uid+'/'+p).once('value')).exists()) throw new Error('এই মাধ্যমের UPI/নম্বর আগেই সেভ করা আছে।');
+      const tx=await db.ref('walletIndex/'+idxKey).transaction(cur=>cur?(cur.uid===uid?cur:undefined):{uid:uid,raw:num,at:Date.now()});
+      if(!tx.committed) throw new Error('এই UPI ID / নম্বর আগেই অন্য অ্যাকাউন্টে ব্যবহার করা হয়েছে।');
       reserved=true;
       await db.ref('wallets/'+uid+'/'+p).set({number:num,addedAt:firebase.database.ServerValue.TIMESTAMP});
       saved=true;
       try{ const ph=(await db.ref('users/'+uid+'/phone').once('value')).val(); if(!ph) await db.ref('users/'+uid).update({phone:num,phoneNumber:num}); }catch(e){}
     }catch(e){
-      if(reserved&&!saved){ try{ await db.ref('walletIndex/'+num).remove(); }catch(_){} }
+      if(reserved&&!saved){ try{ await db.ref('walletIndex/'+idxKey).remove(); }catch(_){} }
       bad(e.message||'সেভ করা যায়নি। আবার চেষ্টা করুন।');
     }finally{ busy=false; if(btn) btn.disabled=false; }
   }
@@ -1724,7 +1735,7 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
 
             <div class="bk-reels-board" id="bk-board"></div>
 
-            <div class="bk-status" id="bk-status">SPIN চাপুন! 🇧🇩</div>
+            <div class="bk-status" id="bk-status">SPIN চাপুন! 🇮🇳</div>
 
             <div class="bk-dashboard">
                 <div class="bk-dash-box">
@@ -1776,7 +1787,7 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
 
             <div class="fk-reels-board" id="fk-board"></div>
 
-            <div class="fk-status" id="fk-status">SPIN চাপুন! 🇧🇩</div>
+            <div class="fk-status" id="fk-status">SPIN চাপুন! 🇮🇳</div>
 
             <div class="fk-dashboard">
                 <div class="fk-dash-box">
@@ -1975,13 +1986,14 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
         }
 
         const firebaseConfig = {
-            apiKey: "AIzaSyAyTOnCm5IuPcB-yvGjFl3KbwRVxNrcNSY",
-            authDomain: "ff-to-gaming-4ea1b.firebaseapp.com",
-            databaseURL: "https://ff-to-gaming-4ea1b-default-rtdb.firebaseio.com",
-            projectId: "ff-to-gaming-4ea1b",
-            storageBucket: "ff-to-gaming-4ea1b.appspot.com",
-            messagingSenderId: "816776130875",
-            appId: "1:816776130875:web:c3e7984e0de53cbd89871e"
+            apiKey: "AIzaSyCj7eTo05CFSJRP5NhfVo8V36W8LFJzfw0",
+            authDomain: "kagaj-abhimaan-india.firebaseapp.com",
+            databaseURL: "https://kagaj-abhimaan-india-default-rtdb.firebaseio.com",
+            projectId: "kagaj-abhimaan-india",
+            storageBucket: "kagaj-abhimaan-india.firebasestorage.app",
+            messagingSenderId: "35248234885",
+            appId: "1:35248234885:web:d3d6e89c435e3b566e64ec",
+            measurementId: "G-NRQQTPJBP4"
         };
 
         if (!firebase.apps.length) {
@@ -2309,11 +2321,11 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
         document.getElementById('deposit-back-btn').onclick = () => { gzReleaseMatchHold(); depositStepTwo.classList.add('hidden'); depositStepOne.classList.remove('hidden'); depositMsg.innerText = ''; };
         depositNextBtn.addEventListener('click', async () => {
             const amt = Number(depositAmountInput.value);
-            if (!Number.isFinite(amt) || amt < 50) { depositMsg.style.color='#ef9a9a'; depositMsg.innerText='Minimum Deposit ৳50।'; return; }
+            if (!Number.isFinite(amt) || amt < 50) { depositMsg.style.color='#ef9a9a'; depositMsg.innerText='Minimum Deposit ₹50।'; return; }
             portalPaymentNumber = String(depositPaymentNumbers[selectedDepositMethod] || '').trim();
-            if (!portalPaymentNumber) { depositMsg.style.color='#ef9a9a'; depositMsg.innerText=selectedDepositMethod === 'nagad' ? 'নগদ নম্বর সেট করা হয়নি।' : 'বিকাশ নম্বর সেট করা হয়নি।'; return; }
-            document.getElementById('deposit-portal-method').innerText = selectedDepositMethod === 'nagad' ? 'Nagad' : 'bKash';
-            document.getElementById('deposit-portal-amount').innerText = '৳' + amt;
+            if (!portalPaymentNumber) { depositMsg.style.color='#ef9a9a'; depositMsg.innerText=selectedDepositMethod === 'nagad' ? 'Paytm / Secondary UPI ID সেট করা হয়নি।' : 'Primary UPI ID সেট করা হয়নি।'; return; }
+            document.getElementById('deposit-portal-method').innerText = selectedDepositMethod === 'nagad' ? 'Paytm / UPI' : 'GPay / PhonePe UPI';
+            document.getElementById('deposit-portal-amount').innerText = '₹' + amt;
             let shownNumber = portalPaymentNumber;
             let pendingMatch = false;
             await gzReleaseMatchHold();
@@ -2346,7 +2358,7 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             } catch (e) { console.warn('Pending withdrawal lookup failed; using admin payment number.', e); }
             portalShownNumber = shownNumber;
             document.getElementById('deposit-portal-number').innerText = shownNumber;
-            document.getElementById('deposit-pending-note').innerText = pendingMatch ? 'ℹ️ এই Amount-এর pending withdrawal পাওয়া গেছে। সেই নম্বরটি দেখানো হচ্ছে।' : 'ℹ️ এই Amount-এর pending withdrawal পাওয়া যায়নি। Admin-এর সেট করা নম্বরে টাকা পাঠান।';
+            document.getElementById('deposit-pending-note').innerText = pendingMatch ? 'ℹ️ এই Amount-এর pending withdrawal পাওয়া গেছে। সেই নম্বরটি দেখানো হচ্ছে।' : 'ℹ️ Admin-এর সেট করা UPI ID-তে টাকা পাঠিয়ে ১২-ডিজিটের UTR নম্বর দিন।';
             depositStepOne.classList.add('hidden'); depositStepTwo.classList.remove('hidden');
         });
 
@@ -2360,7 +2372,7 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
 
             if (!paymentNumber) {
                 depositMsg.style.color = "#ef9a9a";
-                depositMsg.innerText = method === 'nagad' ? "নগদ ডিপোজিট বর্তমানে বন্ধ আছে।" : "বিকাশ ডিপোজিট বর্তমানে বন্ধ আছে।";
+                depositMsg.innerText = method === 'nagad' ? "Paytm / Secondary UPI ডিপোজিট বর্তমানে বন্ধ আছে।" : "Primary UPI ডিপোজিট বর্তমানে বন্ধ আছে।";
                 return;
             }
 
@@ -2371,12 +2383,12 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             }
             if (amt < 50) {
                 depositMsg.style.color = "#ef9a9a";
-                depositMsg.innerText = "Minimum Deposit ৳50। ৫০ টাকার কম Deposit করা যাবে না।";
+                depositMsg.innerText = "Minimum Deposit ₹50। ৫০ টাকার কম Deposit করা যাবে না।";
                 return;
             }
             if (!trxId) {
                 depositMsg.style.color = "#ef9a9a";
-                depositMsg.innerText = "ট্রানজেকশন আইডি (TrxID) প্রদান করুন।";
+                depositMsg.innerText = "১২-ডিজিটের UTR / Transaction ID প্রদান করুন।";
                 return;
             }
 
@@ -2492,7 +2504,7 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             return `${h}ঘ ${String(m).padStart(2,"0")}মি ${String(sec).padStart(2,"0")}সে`;
         };
 
-        // Turnover policy: if the user's main balance drops below ৳1, close any outstanding bonus turnover.
+        // Turnover policy: if the user's main balance drops below ₹1, close any outstanding bonus turnover.
         // Main balance is never added to the turnover requirement.
         window.gzApplyLowBalanceTurnoverRule = async function(uid){
             if(!uid) return null;
@@ -2514,7 +2526,7 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             }catch(err){ console.warn('Low-balance turnover rule could not be saved:',err); return null; }
         };
 
-        // If the main balance falls below ৳1, clear the current deposit cooldown.
+        // If the main balance falls below ₹1, clear the current deposit cooldown.
         // A later approved deposit writes a fresh lastDepositAt and starts a new 6-hour lock.
         window.gzApplyLowBalanceDepositUnlock = async function(uid){
             if(!uid) return null;
@@ -2554,7 +2566,7 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
                 const tLine = document.getElementById('withdraw-turnover-line');
                 const tCount = document.getElementById('withdraw-turnover-countdown');
                 if (tLine) tLine.classList.toggle('hidden', !turnoverLocked);
-                if (tCount) tCount.textContent = turnoverLocked ? '৳' + turnoverLeft.toFixed(2) : '';
+                if (tCount) tCount.textContent = turnoverLocked ? '₹' + turnoverLeft.toFixed(2) : '';
                 if (notice) notice.classList.toggle('hidden', !turnoverLocked);
                 await window.gzUpdateBonusTurnoverUI();
                 await window.gzUpdateWithdrawLockUI();
@@ -2600,18 +2612,21 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             } catch (e) { console.warn('Withdrawal recovery check failed:', e); }
         };
 
+        // One click = one attempt. Whatever happens (a validation message, an error, success) the button must work again afterwards.
         document.getElementById('withdraw-confirm-btn').addEventListener('click', async (e) => {
-            if (!currentUser) return;
-            if (withdrawRequestBusy) return;
+            if (!currentUser || withdrawRequestBusy) return;
             withdrawRequestBusy = true;
+            const clickedBtn = document.getElementById('withdraw-confirm-btn');
+            if (clickedBtn) clickedBtn.disabled = true;
+            try { await gzWithdrawSubmit(e); }
+            finally { withdrawRequestBusy = false; if (clickedBtn) clickedBtn.disabled = false; }
+        });
+        async function gzWithdrawSubmit(e) {
             const withdrawConfirmButton = document.getElementById('withdraw-confirm-btn');
             if (withdrawConfirmButton) withdrawConfirmButton.disabled = true;
             try {
                 let snap = await db.ref('users/' + currentUser.uid).once('value');
                 let u = snap.val() || {};
-                if (Number(u.balance || 0) < 1 && typeof window.gzApplyLowBalanceDepositUnlock === 'function') {
-                    u = (await window.gzApplyLowBalanceDepositUnlock(currentUser.uid)) || u;
-                }
                 if (Number(u.balance || 0) < 1 && typeof window.gzApplyLowBalanceTurnoverRule === 'function') {
                     u = (await window.gzApplyLowBalanceTurnoverRule(currentUser.uid)) || u;
                 }
@@ -2620,7 +2635,7 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
                 if (turnover.status === 'pending' && turnoverLeft > 0) {
                     e.preventDefault();
                     withdrawMsg.style.color = '#ef9a9a';
-                    withdrawMsg.innerText = 'টার্নওভার সম্পূর্ণ হয়নি। আরও ৳' + turnoverLeft.toFixed(2) + ' বেট ধরতে হবে। তারপর Withdraw করতে পারবেন।';
+                    withdrawMsg.innerText = 'টার্নওভার সম্পূর্ণ হয়নি। আরও ₹' + turnoverLeft.toFixed(2) + ' বেট ধরতে হবে। তারপর Withdraw করতে পারবেন।';
                     return;
                 }
             } catch (err) { e.preventDefault(); withdrawMsg.style.color='#ef9a9a'; withdrawMsg.innerText='উইথড্রের নিয়ম যাচাই করা যায়নি। আবার চেষ্টা করুন।'; return; }
@@ -2629,14 +2644,14 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             const savedWallet = (window.gzWallets || {})[method];
             if (!savedWallet || !savedWallet.number) {
                 withdrawMsg.style.color = "#ef9a9a";
-                withdrawMsg.innerText = (method === 'nagad' ? 'Nagad' : 'bKash') + ' নম্বর আগে কার্ডে যোগ করুন।';
+                withdrawMsg.innerText = (method === 'nagad' ? 'Paytm / Secondary UPI' : 'Primary UPI ID') + ' আগে কার্ডে যোগ করুন।';
                 return;
             }
             const accountNo = savedWallet.number;   // the saved number only; it cannot be typed or changed here
 
             if (isNaN(amt) || amt < 100) {
                 withdrawMsg.style.color = "#ef9a9a";
-                withdrawMsg.innerText = "সর্বনিম্ন ৳100 Withdraw করতে হবে।";
+                withdrawMsg.innerText = "সর্বনিম্ন ₹100 Withdraw করতে হবে।";
                 return;
             }
             if (!accountNo) {
@@ -2733,7 +2748,7 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
                 if (withdrawConfirmButton) withdrawConfirmButton.disabled = false;
             }
             return;
-        });
+        }
 
         const betBtn = document.getElementById('bet-btn');
         const betInput = document.getElementById('bet-amount');
@@ -2898,23 +2913,28 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
         const REGISTER_BONUS_HOURS = 24;
 
         function gzNormMobile(s) {
-            let d = String(s || '').replace(/[^0-9]/g, '');
-            if (d.startsWith('880') && d.length === 13) d = d.slice(2);
-            return /^01[3-9][0-9]{8}$/.test(d) ? d : '';
+            const raw = String(s || '').trim();
+            if (raw.includes('@')) {
+                const upi = raw.toLowerCase().replace(/\s+/g, '');
+                return /^[a-z0-9._-]{2,50}@[a-z0-9.-]{2,30}$/.test(upi) ? upi : '';
+            }
+            let d = raw.replace(/[^0-9]/g, '');
+            if (d.startsWith('91') && d.length === 12) d = d.slice(2);
+            return /^[6-9][0-9]{9}$/.test(d) ? d : '';
         }
-        // Creates the account, the ৳60 welcome bonus and the wallet numbers (bKash / Nagad). One number may belong to one account only.
+        const gzIdxKey = v => String(v || '').replace(/\./g, '_');
+        // Creates the account, the ₹60 welcome bonus and the UPI/wallet IDs. One UPI/number may belong to one account only.
         async function gzSignUp(email, password, numbers) {
-            // While signing up, the "create a blank user record" fallback in the login listener must stay quiet.
             window.gzSigningUp = true;
             try { return await gzSignUpInner(email, password, numbers); }
             finally { setTimeout(function() { window.gzSigningUp = false; }, 2000); }
         }
         async function gzSignUpInner(email, password, numbers) {
-            const wanted = numbers;   // [['bkash','017…'], …]  at least one
-            const takenMsg = n => 'এই নম্বর (' + n + ') আগেই অন্য অ্যাকাউন্টে ব্যবহার করা হয়েছে।';
-            for (const w of wanted) {   // friendly early check, before the account exists
+            const wanted = numbers;
+            const takenMsg = n => 'এই UPI ID / নম্বর (' + n + ') আগেই অন্য অ্যাকাউন্টে ব্যবহার করা হয়েছে।';
+            for (const w of wanted) {
                 let taken = null;
-                try { taken = (await db.ref('walletIndex/' + w[1]).once('value')).val(); } catch (e) {}
+                try { taken = (await db.ref('walletIndex/' + gzIdxKey(w[1])).once('value')).val(); } catch (e) {}
                 if (taken) throw new Error(takenMsg(w[1]));
             }
             // Registration bonus: amount / on-off / claim time are set by the admin (config/registrationBonus).
@@ -2946,9 +2966,9 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             try {
                 await db.ref('users/' + uid).set(userData);
                 for (const w of wanted) {
-                    const tx = await db.ref('walletIndex/' + w[1]).transaction(cur => cur ? (cur.uid === uid ? cur : undefined) : { uid: uid, at: Date.now() });
+                    const tx = await db.ref('walletIndex/' + gzIdxKey(w[1])).transaction(cur => cur ? (cur.uid === uid ? cur : undefined) : { uid: uid, raw: w[1], at: Date.now() });
                     if (!tx.committed) throw new Error(takenMsg(w[1]));
-                    reserved.push(w[1]);
+                    reserved.push(gzIdxKey(w[1]));
                     await db.ref('wallets/' + uid + '/' + w[0]).set({ number: w[1], addedAt: firebase.database.ServerValue.TIMESTAMP });
                 }
             } catch (e) {
@@ -2974,13 +2994,13 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             let numbers = [];
             if (isSignUp) {
                 if (!rawBkash && !rawNagad) {
-                    authError.innerText = "bKash বা Nagad-এর কমপক্ষে একটি নম্বর দেওয়া বাধ্যতামূলক।";
+                    authError.innerText = "কমপক্ষে একটি UPI ID বা ১০ সংখ্যার ভারতীয় নম্বর দেওয়া বাধ্যতামূলক।";
                     document.getElementById('auth-bkash').focus();
                     return;
                 }
                 const bk = rawBkash ? gzNormMobile(rawBkash) : '', ng = rawNagad ? gzNormMobile(rawNagad) : '';
-                if (rawBkash && !bk) { authError.innerText = "সঠিক bKash নম্বর লিখুন (১১ সংখ্যা, 01XXXXXXXXX)।"; document.getElementById('auth-bkash').focus(); return; }
-                if (rawNagad && !ng) { authError.innerText = "সঠিক Nagad নম্বর লিখুন (১১ সংখ্যা, 01XXXXXXXXX)।"; document.getElementById('auth-nagad').focus(); return; }
+                if (rawBkash && !bk) { authError.innerText = "সঠিক UPI ID (name@bank) বা ১০ সংখ্যার নম্বর লিখুন।"; document.getElementById('auth-bkash').focus(); return; }
+                if (rawNagad && !ng) { authError.innerText = "সঠিক বিকল্প UPI ID বা ১০ সংখ্যার নম্বর লিখুন।"; document.getElementById('auth-nagad').focus(); return; }
                 if (bk) numbers.push(['bkash', bk]);
                 if (ng) numbers.push(['nagad', ng]);
             }
@@ -3285,7 +3305,7 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             if (simulatedBetRound === Number(roundIndex) && simulatedBets.length) return simulatedBets;
             simulatedBetRound = Number(roundIndex);
             const rnd = seededRng(roundIndex);
-            const names = ['Rafi','Siam','Nabil','Tanim','Sakib','Riyad','Nayeem','Arian','Fahim','Shuvo','Mim','Nusrat'];
+            const names = ['Aarav','Rohan','Vikram','Arjun','Kabir','Ananya','Priya','Rahul','Karan','Sneha','Aditya','Neha'];
             const amountPool = [500, 600, 750, 900, 1000, 1200, 1500, 1800, 2500, 3000];
             const targetPool = [1.25,1.4,1.55,1.7,1.85,2,2.2,2.5,3,3.5,4,5];
             const count = 5 + Math.floor(rnd() * 5);
@@ -4164,8 +4184,8 @@ body{background:radial-gradient(ellipse at top,#14736b 0,#064748 48%,#032e39 100
             return Math.random();
         }
         function gzSecureInt(n) { return Math.floor(gzSecureRandom() * n); }
-        const FK_ITEMS = ['🇧🇩','🇧🇷','🇯🇵','🇮🇷','🇸🇪','🇹🇻','🇵🇰'];
-        const FK_SYMBOL_VALUES = {'🇧🇩':1.2,'🇧🇷':2.0,'🇯🇵':1.0,'🇮🇷':0.8,'🇸🇪':0.6,'🇹🇻':1.5,'🇵🇰':0.5};
+        const FK_ITEMS = ['🇮🇳','🇧🇷','🇯🇵','🇺🇸','🇬🇧','🇦🇪','🇨🇦'];
+        const FK_SYMBOL_VALUES = {'🇮🇳':1.5,'🇧🇷':2.0,'🇯🇵':1.0,'🇺🇸':1.2,'🇬🇧':0.8,'🇦🇪':0.6,'🇨🇦':0.5};
         let FK_BET_OPTIONS = [1.00, 2.00, 3.00, 5.00, 10.00];
         let FK_MULTIPLIER_STEPS = [1, 2, 3, 5];
         let fkMultiplierConfig = { m1: 1, m2: 2, m3: 3, m5: 5 };
@@ -5282,7 +5302,7 @@ function rbLockAndSpin(){
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;">
           <div>
             <div style="font-weight:900;color:#ffd54f;font-size:20px;">${title}</div>
-            <div style="font-size:16px;color:#fff;margin-top:4px;">৳${amount.toFixed(2)}</div>
+            <div style="font-size:16px;color:#fff;margin-top:4px;">₹${amount.toFixed(2)}</div>
             <div style="font-size:12px;color:#9aa6b2;margin-top:4px;">Bonus • Claim করলে main balance-এ যোগ হবে</div>
           </div>
           <button type="button" data-bonus-id="${id}" style="border:0;border-radius:10px;padding:10px 14px;background:#8e24aa;color:#fff;font-weight:800;cursor:pointer;">Claim</button>
@@ -5338,7 +5358,7 @@ function rbLockAndSpin(){
         alert("এই bonus আর claim করা যাচ্ছে না।");
         return renderBonuses();
       }
-      alert(`৳${claimedAmount.toFixed(2)} bonus আপনার balance-এ যোগ হয়েছে। ${turnoverMultiplierCache}× turnover চালু হয়েছে। Turnover সম্পূর্ণ না হওয়া পর্যন্ত withdrawal বন্ধ থাকবে।`);
+      alert(`₹${claimedAmount.toFixed(2)} bonus আপনার balance-এ যোগ হয়েছে। ${turnoverMultiplierCache}× turnover চালু হয়েছে। Turnover সম্পূর্ণ না হওয়া পর্যন্ত withdrawal বন্ধ থাকবে।`);
       renderBonuses();
       updateWithdrawLockUI();
     }catch(e){
@@ -5376,7 +5396,7 @@ function rbLockAndSpin(){
       const tLine=document.getElementById('withdraw-turnover-line');
       const tCount=document.getElementById('withdraw-turnover-countdown');
       if(tLine) tLine.classList.toggle('hidden',!turnoverLocked);
-      if(tCount) tCount.textContent=turnoverLocked?'৳'+fmtMoney(turnoverLeft):'';
+      if(tCount) tCount.textContent=turnoverLocked?'₹'+fmtMoney(turnoverLeft):'';
       if(notice) notice.classList.toggle('hidden',!locked);
     }catch(e){ console.warn('Could not refresh withdrawal lock:',e); }
     finally{ window.__gzWdBusy=false; }
@@ -5808,11 +5828,11 @@ function rbLockAndSpin(){
         list.innerHTML = items.map(r=>{
           const dep = r.type==='deposit', cls = dep?'dep':'wit';
           const [label, chip] = txStatus(r.status, r);
-          const method = r.method==='nagad' ? 'নগদ (Nagad)' : 'বিকাশ (bKash)';
+          const method = r.method==='nagad' ? 'Paytm / UPI' : 'GPay / PhonePe UPI';
           const daysLeft = Math.max(1, Math.ceil((Number(r.timestamp)+TX_TTL_MS-Date.now())/86400000));
           const exp = daysLeft<=1 ? '২৪ ঘণ্টার মধ্যে মুছে যাবে' : bnNum(daysLeft)+' দিন পর মুছে যাবে';
-          const ref = dep ? 'TrxID: '+safeText(r.trxId||'—') : 'একাউন্ট: '+safeText(r.accountNo||'—');
-          return '<div class="tx-item '+cls+'"><div class="tx-top"><span class="tx-title">'+(dep?'➕ ডিপোজিট':'📤 উইথড্র')+'</span><span class="tx-amt '+cls+'">'+(dep?'+':'−')+'৳'+(Number(r.amount)||0).toLocaleString('en-US')+'</span></div>'
+          const ref = dep ? 'UTR: '+safeText(r.trxId||'—') : 'UPI / একাউন্ট: '+safeText(r.accountNo||'—');
+          return '<div class="tx-item '+cls+'"><div class="tx-top"><span class="tx-title">'+(dep?'➕ ডিপোজিট':'📤 উইথড্র')+'</span><span class="tx-amt '+cls+'">'+(dep?'+':'−')+'₹'+(Number(r.amount)||0).toLocaleString('en-US')+'</span></div>'
             +'<div class="tx-mid"><span style="font-size:.85rem">'+method+'</span><span class="tx-chip '+chip+'">'+label+'</span></div>'
             +'<div class="tx-meta">'+ref+'<br>'+safeText(txDate(r.timestamp))+' • <span class="tx-exp">'+exp+'</span></div></div>';
         }).join('');
