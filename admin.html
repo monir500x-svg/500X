@@ -193,6 +193,10 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
       <div class="card stat"><div class="label">Deposit requests</div><div id="sDeposits" class="num">—</div></div>
       <div class="card stat"><div class="label">Withdrawal requests</div><div id="sWithdrawals" class="num">—</div></div>
     </div>
+    <div class="grid" style="margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="card stat"><div class="label">🏆 Shared Prize Pool (80% ফান্ড)</div><div id="sPoolBalance" class="num" style="color:#6dffa0">৳0.00</div></div>
+      <div class="card stat"><div class="label">🏦 Company Profit (20% লাভ)</div><div id="sCompanyProfit" class="num" style="color:#ffd23f">৳0.00</div></div>
+    </div>
     <div class="section grid" style="grid-template-columns:1.2fr .8fr">
       <div class="card"><h2>Game activity</h2><div id="gameStats" class="notice">Loading…</div></div>
       <div class="card"><h2>Security</h2><div class="notice">Outcome manipulation controls are intentionally not included. Use this console for transparent account management, configuration, requests and auditing.</div></div>
@@ -200,7 +204,10 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
     <div class="card danger-zone-card" style="margin:18px 0 0;">
       <h3 style="margin:0 0 6px;">⚠️ Danger Zone — Reset Data</h3>
       <p style="margin:0 0 10px;opacity:.82;">Admin/request/config/statistics data reset করা যাবে। <b>User Balance কোনোভাবেই কাটবে বা পরিবর্তন হবে না।</b> এই কাজ Undo করা যাবে না।</p>
-      <button id="resetAllBtn" type="button" class="btn danger">♻️ Reset Everything — Keep User Balance</button>
+      <div class="row" style="margin-bottom:10px">
+        <button id="addPoolSeedBtn" type="button" class="btn primary">➕ Add Seed to Prize Pool (80% Fund)</button>
+        <button id="resetAllBtn" type="button" class="btn danger">♻️ Reset Everything — Keep User Balance</button>
+      </div>
       <div id="resetAllStatus" style="margin-top:8px;"></div>
     </div>
   </section>
@@ -454,6 +461,15 @@ async function resetEverythingKeepBalance(){
   }finally{ if(btn) btn.disabled=false; }
 }
 $("resetAllBtn").onclick=resetEverythingKeepBalance;
+$("addPoolSeedBtn").onclick=async()=>{
+  const raw=prompt("Shared Prize Pool-এ কত টাকা (৳) যোগ করবেন?");
+  if(raw===null) return;
+  const amt=Number(raw);
+  if(!Number.isFinite(amt)||amt<=0){toast("সঠিক পরিমাণ দিন");return;}
+  await db.ref("gamePool/availableBalance").transaction(v=>Number((Number(v||0)+amt).toFixed(2)));
+  await audit("add_pool_seed","gamePool/availableBalance",JSON.stringify({added:amt}));
+  toast("Prize Pool-এ ৳"+amt+" যোগ হয়েছে");
+};
 
 async function loadAll(){
  const [u,dep,wd,c,fk,cg,av,auditSnap,bt]=await Promise.all([
@@ -709,7 +725,7 @@ window.requestAction=async(type,id,status)=>{
       return;
     }
 
-    // Deposit approval: credit balance first, then remove the request.
+    // Deposit approval: credit balance first, split 80% to gamePool & 20% to companyProfit, then remove request.
     if(status==="approved" && type==="deposits"){
       const uid=String(processed.uid||"");
       const amount=Number(processed.amount);
@@ -717,11 +733,7 @@ window.requestAction=async(type,id,status)=>{
         throw new Error("Invalid deposit request");
       }
 
-      // Credit the balance and add the deposit turnover requirement in ONE user transaction.
-      // (There is no 6-hour lock any more; the turnover rule replaces it.)
       const approvedAt=Date.now();
-      // Deposit turnover: the player must bet (deposit × multiplier) before withdrawing. It is added to the same
-      // "remaining turnover" as the bonus turnover. The multiplier is set in Users → Deposit Turnover Control (default 1×).
       let depMult=1;
       try{
         const dm=(await db.ref("config/depositTurnoverMultiplier").once("value")).val();
@@ -745,6 +757,19 @@ window.requestAction=async(type,id,status)=>{
       if(!balanceResult.committed){
         throw new Error("Balance/turnover update was not committed");
       }
+
+      // 80/20 Shared Prize Pool Split: 20% Company Profit, 80% Shared User Prize Pool
+      const companyShare = Number((amount * 0.20).toFixed(2));
+      const poolShare = Number((amount - companyShare).toFixed(2));
+      await db.ref("gamePool").transaction(pool => {
+        const p = Object.assign({ availableBalance: 0, companyProfit: 0, totalDeposited: 0 }, pool || {});
+        p.availableBalance = Number((Number(p.availableBalance || 0) + poolShare).toFixed(2));
+        p.companyProfit = Number((Number(p.companyProfit || 0) + companyShare).toFixed(2));
+        p.totalDeposited = Number((Number(p.totalDeposited || 0) + amount).toFixed(2));
+        p.updatedAt = approvedAt;
+        return p;
+      });
+
       await db.ref(path+"/balanceCredited").set(true);
     }
 
@@ -1117,6 +1142,11 @@ function startRequestListeners(){
   db.ref("adminRequests/withdrawals").on("value",snap=>{
     withdrawals=snap.val()||{};
     if(typeof render === "function") render();
+  });
+  db.ref("gamePool").on("value",snap=>{
+    const p=snap.val()||{};
+    if($("sPoolBalance")) $("sPoolBalance").textContent="৳"+money(p.availableBalance||0);
+    if($("sCompanyProfit")) $("sCompanyProfit").textContent="৳"+money(p.companyProfit||0);
   });
 }
 
