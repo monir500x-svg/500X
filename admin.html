@@ -206,6 +206,7 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
       <p style="margin:0 0 10px;opacity:.82;">Admin/request/config/statistics data reset করা যাবে। <b>User Balance কোনোভাবেই কাটবে বা পরিবর্তন হবে না।</b> এই কাজ Undo করা যাবে না।</p>
       <div class="row" style="margin-bottom:10px">
         <button id="addPoolSeedBtn" type="button" class="btn primary">➕ Add Seed to Prize Pool (80% Fund)</button>
+        <button id="resetPoolBtn" type="button" class="btn danger">🧹 Reset Prize Pool to ৳0.00</button>
         <button id="resetAllBtn" type="button" class="btn danger">♻️ Reset Everything — Keep User Balance</button>
       </div>
       <div id="resetAllStatus" style="margin-top:8px;"></div>
@@ -428,6 +429,12 @@ $("addPoolSeedBtn").onclick=async()=>{
   await db.ref("gamePool/availableBalance").transaction(v=>Number((Number(v||0)+amt).toFixed(2)));
   await audit("add_pool_seed","gamePool/availableBalance",JSON.stringify({added:amt}));
   toast("Prize Pool-এ ৳"+amt+" যোগ হয়েছে");
+};
+$("resetPoolBtn").onclick=async()=>{
+  if(!confirm("Shared Prize Pool (80% ফান্ড) এবং Company Profit রিসেট করে ৳0.00 করবেন?")) return;
+  await db.ref("gamePool").set({availableBalance:0,companyProfit:0,totalDeposited:0,updatedAt:Date.now()});
+  await audit("reset_game_pool","gamePool","Reset pool and profit to 0.00");
+  toast("Prize Pool ৳0.00 করা হয়েছে");
 };
 
 async function loadAll(){
