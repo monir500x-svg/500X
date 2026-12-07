@@ -193,9 +193,21 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
       <div class="card stat"><div class="label">Deposit requests</div><div id="sDeposits" class="num">—</div></div>
       <div class="card stat"><div class="label">Withdrawal requests</div><div id="sWithdrawals" class="num">—</div></div>
     </div>
-    <div class="grid" style="margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="card stat"><div class="label">🏆 Shared Prize Pool (80% ফান্ড)</div><div id="sPoolBalance" class="num" style="color:#6dffa0">৳0.00</div></div>
+    <div class="grid" style="margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="card stat"><div class="label">🏆 Shared Prize Pool (বর্তমান ব্যালেন্স)</div><div id="sPoolBalance" class="num" style="color:#6dffa0">৳0.00</div></div>
+      <div class="card stat"><div class="label">🛡️ Pool Cap (৮০% সর্বোচ্চ সীমা)</div><div id="sPoolCap" class="num" style="color:#8fb4ff">৳0.00</div></div>
       <div class="card stat"><div class="label">🏦 Company Profit (20% লাভ)</div><div id="sCompanyProfit" class="num" style="color:#ffd23f">৳0.00</div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>🔒 Closed-Loop Pool &amp; Win Cap কন্ট্রোল</h2>
+      <div class="notice" style="margin-bottom:10px">ডিপোজিটের ৮০% প্রাইজ পুলে ও Pool Cap-এ যোগ হয় এবং ২০% কোম্পানি প্রফিটে যায়। ইউজার হারলে বেটের টাকা পুলে ফেরত আসে (সর্বোচ্চ Pool Cap পর্যন্ত), এবং এক রাউন্ডে পুলের নির্দিষ্ট শতাংশের বেশি কেউ জিততে পারে না।</div>
+      <div class="form">
+        <div class="field"><label>এক রাউন্ডে সর্বোচ্চ জয় (পুলের %)</label><input id="clMaxWinPct" type="number" min="5" max="100" step="1" value="20"></div>
+        <div class="field"><label>এক রাউন্ডে সর্বোচ্চ মাল্টিপ্লায়ার (×)</label><input id="clMaxWinMult" type="number" min="2" max="1000" step="1" value="10"></div>
+        <div class="field"><label>হারা টাকা পুলে ফেরত (Loss Recovery)</label><select id="clLossRecovery"><option value="true">চালু (Pool Cap পর্যন্ত)</option><option value="false">বন্ধ</option></select></div>
+        <div class="field"><label>কম পুলে Micro-Win (0.5x–1.2x)</label><select id="clMicroWin"><option value="true">চালু</option><option value="false">বন্ধ</option></select></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button id="saveClosedLoopBtn" type="button" class="btn primary">💾 Save Closed-Loop Settings</button><span id="closedLoopStatus" style="font-size:12px;color:var(--muted)"></span></div>
     </div>
     <div class="section grid" style="grid-template-columns:1.2fr .8fr">
       <div class="card"><h2>Game activity</h2><div id="gameStats" class="notice">Loading…</div></div>
@@ -422,19 +434,25 @@ async function resetEverythingKeepBalance(){
 }
 $("resetAllBtn").onclick=resetEverythingKeepBalance;
 $("addPoolSeedBtn").onclick=async()=>{
-  const raw=prompt("Shared Prize Pool-এ কত টাকা (৳) যোগ করবেন?");
+  const raw=prompt("Shared Prize Pool ও Pool Cap-এ কত টাকা (৳) যোগ করবেন?");
   if(raw===null) return;
   const amt=Number(raw);
   if(!Number.isFinite(amt)||amt<=0){toast("সঠিক পরিমাণ দিন");return;}
-  await db.ref("gamePool/availableBalance").transaction(v=>Number((Number(v||0)+amt).toFixed(2)));
-  await audit("add_pool_seed","gamePool/availableBalance",JSON.stringify({added:amt}));
-  toast("Prize Pool-এ ৳"+amt+" যোগ হয়েছে");
+  await db.ref("gamePool").transaction(pool=>{
+    const p=Object.assign({availableBalance:0,poolCap:0,companyProfit:0,totalDeposited:0},pool||{});
+    p.poolCap=Number((Math.max(0,Number(p.poolCap||0))+amt).toFixed(2));
+    p.availableBalance=Number((Math.max(0,Number(p.availableBalance||0))+amt).toFixed(2));
+    p.updatedAt=Date.now();
+    return p;
+  });
+  await audit("add_pool_seed","gamePool",JSON.stringify({added:amt}));
+  toast("Prize Pool ও Pool Cap-এ ৳"+amt+" যোগ হয়েছে");
 };
 $("resetPoolBtn").onclick=async()=>{
-  if(!confirm("Shared Prize Pool (80% ফান্ড) এবং Company Profit রিসেট করে ৳0.00 করবেন?")) return;
-  await db.ref("gamePool").set({availableBalance:0,companyProfit:0,totalDeposited:0,updatedAt:Date.now()});
-  await audit("reset_game_pool","gamePool","Reset pool and profit to 0.00");
-  toast("Prize Pool ৳0.00 করা হয়েছে");
+  if(!confirm("Shared Prize Pool, Pool Cap এবং Company Profit রিসেট করে ৳0.00 করবেন?")) return;
+  await db.ref("gamePool").set({availableBalance:0,poolCap:0,companyProfit:0,totalDeposited:0,updatedAt:Date.now()});
+  await audit("reset_game_pool","gamePool","Reset pool, poolCap and profit to 0.00");
+  toast("Prize Pool ও Pool Cap ৳0.00 করা হয়েছে");
 };
 
 async function loadAll(){
@@ -724,14 +742,16 @@ window.requestAction=async(type,id,status)=>{
         throw new Error("Balance/turnover update was not committed");
       }
 
-      // 80/20 Shared Prize Pool Split: 20% Company Profit, 80% Shared User Prize Pool
+      // 80/20 Closed-Loop Prize Pool Split: 20% Company Profit, 80% Shared User Prize Pool & Pool Cap
       const companyShare = Number((amount * 0.20).toFixed(2));
       const poolShare = Number((amount - companyShare).toFixed(2));
       await db.ref("gamePool").transaction(pool => {
-        const p = Object.assign({ availableBalance: 0, companyProfit: 0, totalDeposited: 0 }, pool || {});
-        p.availableBalance = Number((Number(p.availableBalance || 0) + poolShare).toFixed(2));
-        p.companyProfit = Number((Number(p.companyProfit || 0) + companyShare).toFixed(2));
-        p.totalDeposited = Number((Number(p.totalDeposited || 0) + amount).toFixed(2));
+        const p = Object.assign({ availableBalance: 0, poolCap: 0, companyProfit: 0, totalDeposited: 0 }, pool || {});
+        const newCap = Number((Math.max(0, Number(p.poolCap || 0)) + poolShare).toFixed(2));
+        p.poolCap = newCap;
+        p.availableBalance = Number(Math.min(newCap, Math.max(0, Number(p.availableBalance || 0)) + poolShare).toFixed(2));
+        p.companyProfit = Number((Math.max(0, Number(p.companyProfit || 0)) + companyShare).toFixed(2));
+        p.totalDeposited = Number((Math.max(0, Number(p.totalDeposited || 0)) + amount).toFixed(2));
         p.updatedAt = approvedAt;
         return p;
       });
@@ -1093,8 +1113,34 @@ function startRequestListeners(){
   db.ref("gamePool").on("value",snap=>{
     const p=snap.val()||{};
     if($("sPoolBalance")) $("sPoolBalance").textContent="৳"+money(p.availableBalance||0);
+    if($("sPoolCap")) $("sPoolCap").textContent="৳"+money(p.poolCap||p.availableBalance||0);
     if($("sCompanyProfit")) $("sCompanyProfit").textContent="৳"+money(p.companyProfit||0);
   });
+  db.ref("config/closedLoopPool").on("value",snap=>{
+    const c=snap.val()||{};
+    if($("clMaxWinPct") && document.activeElement!==$("clMaxWinPct")) $("clMaxWinPct").value=String(c.maxWinPoolPercent||20);
+    if($("clMaxWinMult") && document.activeElement!==$("clMaxWinMult")) $("clMaxWinMult").value=String(c.maxWinMultiplier||10);
+    if($("clLossRecovery")) $("clLossRecovery").value=c.lossRecoveryEnabled===false?"false":"true";
+    if($("clMicroWin")) $("clMicroWin").value=c.microWinEnabled===false?"false":"true";
+  });
+  if($("saveClosedLoopBtn")) $("saveClosedLoopBtn").onclick=async()=>{
+    const pct=Number($("clMaxWinPct").value);
+    const mult=Number($("clMaxWinMult").value);
+    const st=$("closedLoopStatus");
+    if(!Number.isFinite(pct)||pct<5||pct>100){st.textContent="৫% থেকে ১০০%-এর মধ্যে দিন";return;}
+    if(!Number.isFinite(mult)||mult<2||mult>1000){st.textContent="২× থেকে ১০০০×-এর মধ্যে দিন";return;}
+    const cfg={
+      maxWinPoolPercent:pct,
+      maxWinMultiplier:mult,
+      lossRecoveryEnabled:$("clLossRecovery").value!=="false",
+      microWinEnabled:$("clMicroWin").value!=="false",
+      updatedAt:Date.now()
+    };
+    await db.ref("config/closedLoopPool").set(cfg);
+    await audit("update_closed_loop_pool","config/closedLoopPool",JSON.stringify(cfg));
+    st.textContent="✅ Closed-Loop সেটিংস সেভ হয়েছে";
+    toast("Closed-Loop Pool settings saved");
+  };
 }
 
 $("adminLoginBtn").onclick=async()=>{
