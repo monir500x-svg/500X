@@ -1,434 +1,1261 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>গেমিং জোন ইডি — Admin Panel (80/20 Pool)</title>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <style>
-    :root {
-      --bg1: #0b0724;
-      --bg2: #170d3f;
-      --card: rgba(24, 15, 62, 0.92);
-      --border: rgba(155, 120, 255, 0.28);
-      --accent: #a855f7;
-      --gold: #ffd43b;
-      --green: #22c55e;
-      --red: #ef4444;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #271361 0%, var(--bg1) 55%, #060414 100%);
-      color: var(--text);
-      padding: 12px 12px 60px;
-    }
-    .wrap { max-width: 720px; margin: 0 auto; }
-    .top-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 12px 14px; margin-bottom: 12px; flex-wrap: wrap;
-    }
-    .brand { font-size: 1.05rem; font-weight: 900; color: var(--gold); }
-    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tab-btn {
-      border: 1px solid var(--border); background: #140c36; color: var(--muted);
-      padding: 9px 14px; border-radius: 12px; font-weight: 800; font-size: 0.85rem; cursor: pointer;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #7c3aed, #c026d3); color: #fff; border-color: #e879f9;
-    }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-    @media (max-width: 420px) { .grid-2 { grid-template-columns: 1fr; } }
-    .stat-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
-    }
-    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
-    .stat-val { font-size: 1.45rem; font-weight: 900; color: var(--gold); }
-    .stat-val.green { color: #4ade80; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px; margin-bottom: 12px;
-    }
-    .card h3 { font-size: 0.98rem; font-weight: 900; color: var(--gold); margin-bottom: 10px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
-    input, select {
-      background: rgba(6, 4, 20, 0.85); border: 1px solid var(--border); color: #fff;
-      padding: 9px 11px; border-radius: 10px; font-size: 0.88rem; outline: none; flex: 1; min-width: 120px;
-    }
-    button.btn {
-      border: 0; border-radius: 10px; padding: 9px 13px; font-weight: 800; font-size: 0.82rem; cursor: pointer;
-    }
-    .btn-primary { background: linear-gradient(135deg, #7c3aed, #2563eb); color: #fff; }
-    .btn-ok { background: var(--green); color: #052e16; }
-    .btn-bad { background: var(--red); color: #fff; }
-    .btn-warn { background: var(--gold); color: #1f1300; }
-    .req-item {
-      border: 1px solid var(--border); background: rgba(9, 6, 28, 0.75);
-      border-radius: 12px; padding: 11px; margin-bottom: 9px; font-size: 0.84rem; line-height: 1.5;
-    }
-    .msg-line { font-size: 0.82rem; color: #86efac; margin-top: 6px; min-height: 18px; }
-    .hidden { display: none !important; }
-    .auth-box { max-width: 380px; margin: 40px auto; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gaming Zone — Admin Dashboard</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<meta name="theme-color" content="#0a0726">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A9%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#071018;--panel:#0d1a24;--panel2:#102331;--line:#1e3949;--text:#edf6fb;--muted:#91a8b6;--accent:#54e0a7;--warn:#ffbd5a;--danger:#ff6f7d;--blue:#67a8ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#102a39 0,#071018 48%,#050b10 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Noto Sans Bengali,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.side{padding:22px 16px;border-right:1px solid var(--line);background:rgba(5,12,17,.86);backdrop-filter:blur(14px);position:sticky;top:0;height:100vh}.brand{font-weight:900;font-size:20px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.nav{margin-top:28px;display:grid;gap:8px}.nav button{border:1px solid transparent;background:transparent;color:var(--muted);padding:12px 13px;border-radius:12px;text-align:left}.nav button.active,.nav button:hover{background:var(--panel2);border-color:var(--line);color:var(--text)}.main{padding:24px;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.top h1{margin:0;font-size:25px}.pill{padding:7px 10px;border-radius:999px;background:#10261f;color:var(--accent);font-size:12px}.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 13px;border-radius:10px}.btn.primary{background:var(--accent);color:#062016;border-color:var(--accent);font-weight:800}.btn.danger{background:#32151a;color:#ff9aa4;border-color:#64232b}.btn:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,rgba(16,35,49,.92),rgba(10,22,31,.92));border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 30px rgba(0,0,0,.16)}.stat .label{color:var(--muted);font-size:12px}.stat .num{font-size:26px;font-weight:900;margin-top:7px}.section{margin-top:18px}.section h2{font-size:16px;margin:0 0 11px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}.table{width:100%;border-collapse:collapse;min-width:720px}.table th,.table td{padding:12px 11px;border-bottom:1px solid rgba(30,57,73,.65);text-align:left;font-size:13px}.table th{color:var(--muted);font-weight:600;background:#0b1821}.table tr:last-child td{border-bottom:0}.badge{font-size:11px;border-radius:999px;padding:5px 8px;background:#162b38;color:#b9d1df}.badge.ok{background:#102b22;color:var(--accent)}.badge.warn{background:#302515;color:var(--warn)}.badge.bad{background:#35171c;color:#ff9aa4}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#08141d;color:var(--text);border-radius:10px;padding:10px}.field textarea{min-height:90px;resize:vertical}.full{grid-column:1/-1}.notice{padding:11px 12px;border-radius:11px;background:#0d202b;color:var(--muted);font-size:12px;line-height:1.55}.search{width:100%;border:1px solid var(--line);background:#08141d;color:var(--text);padding:11px;border-radius:10px;margin-bottom:11px}.page{display:none}.page.active{display:block}.toast{position:fixed;right:18px;bottom:18px;background:#102431;border:1px solid var(--line);padding:12px 14px;border-radius:12px;max-width:340px;z-index:20}.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:18px;z-index:10}.modal .card{width:min(520px,100%)}
+
+/* Boxing King control panel */
+.bk-control-card{background:linear-gradient(180deg,#0d111a,#0a0e15);border:1px solid #5b4b0d;border-radius:18px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.24)}
+.bk-title{display:flex;align-items:center;gap:10px;color:#ffd21a;font-size:21px;font-weight:900;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.bk-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 8px;border-bottom:1px solid rgba(255,255,255,.07)}
+.bk-row:last-of-type{border-bottom:0}
+.bk-label{font-size:16px;font-weight:800}
+.bk-help{font-size:12px;color:#8f9baa;margin-top:4px}
+.bk-switch{position:relative;width:72px;height:38px;flex:0 0 auto}
+.bk-switch input{opacity:0;width:0;height:0}
+.bk-slider{position:absolute;inset:0;background:#3a3d42;border-radius:999px;transition:.2s;cursor:pointer}
+.bk-slider:before{content:"";position:absolute;width:30px;height:30px;left:4px;top:4px;background:#fff;border-radius:50%;transition:.2s}
+.bk-switch input:checked + .bk-slider{background:#43a047}
+.bk-switch input:checked + .bk-slider:before{transform:translateX(34px)}
+.bk-select,.bk-input{width:100%;background:#090d14;color:#f2f5f7;border:1px solid #5b4b0d;border-radius:12px;padding:13px;font-size:15px;outline:none}
+.bk-select:focus,.bk-input:focus{border-color:#b99619;box-shadow:0 0 0 3px rgba(185,150,25,.12)}
+.bk-preset-wrap{padding:15px 0}
+.bk-preset-title{color:#aab4c1;font-size:14px;margin-bottom:10px}
+.bk-preset-list{display:grid;gap:8px}
+.bk-preset{display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid rgba(255,255,255,.08);border-radius:12px;cursor:pointer;background:#0b1018}
+.bk-preset:hover{border-color:#76620f}
+.bk-preset input{accent-color:#43a047;width:18px;height:18px}
+.bk-save{width:100%;margin-top:14px;padding:14px 18px;border:0;border-radius:14px;background:#43a047;color:#fff;font-weight:900;font-size:16px}
+.bk-status{min-height:20px;margin-top:10px;text-align:center;color:#9bb0bd;font-size:12px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:14px}.nav{display:flex;overflow:auto;margin-top:12px}.nav button{white-space:nowrap}.main{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:1fr}}
+
+
+    .bk-grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .bk-input, #bkRtpFactor { width:100%; padding:10px; background:rgba(0,0,0,.35); color:var(--text); border:1px solid var(--line); border-radius:8px; }
+    @media (max-width:600px){ .bk-grid-2{grid-template-columns:1fr;} }
+.danger-zone-card{border-color:rgba(255,111,125,.32);background:linear-gradient(145deg,rgba(50,21,26,.55),rgba(16,35,49,.92))}.danger-zone-card h3{color:#ff9aa4}.danger-zone-card .btn.danger{font-weight:800}
+/* Clean admin presentation — visual only */
+.side{box-shadow:18px 0 50px rgba(0,0,0,.18)}
+.brand{letter-spacing:.3px}.brand:before{content:"🛡️ ";font-size:18px}
+.top{padding:16px 18px;border:1px solid rgba(84,224,167,.12);border-radius:18px;background:rgba(13,26,36,.55);box-shadow:0 14px 35px rgba(0,0,0,.12)}
+.top h1{letter-spacing:.2px}.nav button{font-weight:700}.nav button.active{box-shadow:inset 3px 0 0 var(--accent)}
+.card{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}.card:hover{border-color:rgba(84,224,167,.20);box-shadow:0 16px 36px rgba(0,0,0,.20)}
+@media(max-width:600px){.top{padding:13px 14px}.top h1{font-size:20px}.grid{grid-template-columns:1fr}.stat .num{font-size:22px}}
+
+/* ===================== Update 46: new admin design (visual only — all IDs & logic unchanged) ===================== */
+:root{--bg:#0a0726;--panel:#14104d;--panel2:#1f1a78;--line:rgba(120,100,255,.28);--text:#f2f0ff;--muted:#a9a6e6;--accent:#2ee06a;--warn:#ffd23f;--danger:#ff7a8a;--blue:#8fb4ff;--gold:#ffc928;--violet:#8a3dff}
+body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620 100%) fixed;font-family:"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+::selection{background:#ffc92855}
+/* sidebar */
+.side{background:linear-gradient(180deg,#1b1470,#0d0a3a 70%);border-right:1px solid var(--line);box-shadow:18px 0 50px rgba(0,0,0,.28)}
+.brand{font-size:22px;font-weight:900;background:linear-gradient(90deg,#ffe27a,#ffb300);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.2px}
+.brand:before{content:"🛩️ ";-webkit-text-fill-color:initial}
+.brand small{color:var(--muted);-webkit-text-fill-color:var(--muted);font-weight:600;letter-spacing:1.4px;font-size:10px}
+.nav button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-radius:14px;font-weight:700;color:#c9c6ff;border:1px solid transparent;transition:.15s}
+.nav button:hover{background:rgba(255,255,255,.06);border-color:var(--line);color:#fff}
+.nav button.active{background:linear-gradient(90deg,#7b36f2,#5b2bd6);border-color:#b79bff66;color:#fff;box-shadow:0 8px 22px rgba(91,43,214,.45),inset 3px 0 0 var(--gold)}
+.nav .nav-badge{min-width:22px;padding:2px 7px;border-radius:99px;background:var(--gold);color:#3a2400;font-size:11px;font-weight:900;text-align:center}
+.nav .nav-badge.zero{display:none}
+/* top bar */
+.top{background:linear-gradient(135deg,rgba(41,30,140,.75),rgba(20,16,77,.75));border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 36px rgba(0,0,0,.28)}
+.top h1{font-size:24px;font-weight:900;background:linear-gradient(90deg,#fff,#ffe27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{background:rgba(46,224,106,.12);color:#6dffa0;border:1px solid rgba(46,224,106,.35);font-weight:800;letter-spacing:.4px}
+/* buttons */
+.btn{border-radius:12px;border:1px solid var(--line);background:linear-gradient(#25207f,#181357);color:#fff;font-weight:700;transition:.15s}
+.btn:hover{border-color:#b79bff88;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(#ffc928,#ff9a00);border-color:#ffd86b;color:#3a2400;font-weight:900;box-shadow:0 6px 18px rgba(255,170,0,.28)}
+.btn.danger{background:linear-gradient(#4a1830,#2f0f20);border-color:#8d2e4d;color:#ffb1bd}
+/* cards & stats */
+.card{background:linear-gradient(150deg,rgba(33,26,120,.78),rgba(14,11,60,.9));border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.24)}
+.card:hover{border-color:rgba(255,201,40,.35);box-shadow:0 18px 40px rgba(0,0,0,.32)}
+.card h2{font-weight:900;color:#ffe27a}
+.stat{position:relative;overflow:hidden;padding-left:68px}
+.stat:before{content:"";position:absolute;left:14px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.grid>.stat:nth-child(1):before{content:"👥"}.grid>.stat:nth-child(2):before{content:"💰"}.grid>.stat:nth-child(3):before{content:"⬇️"}.grid>.stat:nth-child(4):before{content:"⬆️"}
+.stat .label{color:var(--muted);font-weight:600}
+.stat .num{font-size:26px;font-weight:900;color:#fff;text-shadow:0 0 18px rgba(255,201,40,.25)}
+.grid>.stat:nth-child(2) .num{color:#ffe27a}
+/* tables */
+.table-wrap{border:1px solid var(--line);border-radius:16px;background:rgba(7,5,32,.45)}
+.table th{background:linear-gradient(#2a2391,#1c1770);color:#d9d6ff;font-weight:800;letter-spacing:.3px;white-space:nowrap}
+.table td{border-bottom:1px solid rgba(120,100,255,.14)}
+.table tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+.table tbody tr:hover{background:rgba(255,201,40,.07)}
+.badge{background:rgba(255,255,255,.1);color:#d9d6ff;font-weight:800}
+.badge.ok{background:rgba(46,224,106,.15);color:#6dffa0}.badge.warn{background:rgba(255,210,63,.16);color:#ffd23f}.badge.bad{background:rgba(255,122,138,.16);color:#ff9aa8}
+/* form controls */
+.field label,.bk-preset-title{color:#c9c6ff;font-weight:700}
+.field input,.field select,.field textarea,.search,.bk-select,.bk-input,#bkRtpFactor{background:rgba(6,4,28,.75)!important;border:1.5px solid rgba(120,100,255,.45)!important;color:#fff!important;border-radius:12px!important;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus,.bk-select:focus,.bk-input:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(255,201,40,.18)!important}
+.notice{background:rgba(6,4,28,.55);border:1px dashed rgba(255,201,40,.35);color:#d6d3ff;border-radius:12px}
+/* Boxing King / Color Gems control panels */
+.bk-control-card{background:linear-gradient(160deg,rgba(33,26,120,.85),rgba(12,9,52,.95));border:1px solid rgba(255,201,40,.4);border-radius:20px}
+.bk-title{color:var(--gold);border-bottom-color:rgba(255,255,255,.12)}
+.bk-help{color:#a9a6e6}
+.bk-row{border-bottom-color:rgba(255,255,255,.1)}
+.bk-preset{background:rgba(6,4,28,.6);border-color:rgba(120,100,255,.3)}
+.bk-preset:hover{border-color:var(--gold)}
+.bk-slider{background:#3b3770}
+.bk-switch input:checked + .bk-slider{background:#2ee06a}
+.bk-save{background:linear-gradient(#2fd24f,#138a2c);border:2px solid #5dff7e;box-shadow:0 8px 22px rgba(47,210,79,.28);border-radius:14px}
+.bk-status{color:#c9c6ff}
+/* danger zone, modal, toast */
+.danger-zone-card{background:linear-gradient(145deg,rgba(74,24,48,.6),rgba(20,16,77,.9));border-color:rgba(255,122,138,.4)}
+.danger-zone-card h3{color:#ffb1bd}
+.modal{background:rgba(5,3,25,.78)}
+.toast{background:linear-gradient(#2a2391,#1c1770);border:1px solid var(--gold);color:#fff;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.45);font-weight:700}
+/* login screen */
+#adminLogin{background:radial-gradient(circle at 30% -10%,#3a22a8 0,#150f55 40%,#080620 100%)!important}
+#adminLogin>div{background:linear-gradient(160deg,#241c86,#0d0a3a)!important;border:1.5px solid rgba(183,155,255,.45)!important;border-radius:24px!important;box-shadow:0 0 50px rgba(120,90,255,.4),0 24px 60px rgba(0,0,0,.5)!important;padding:30px 24px!important}
+#adminLogin h2{font-size:26px;font-weight:900;background:linear-gradient(90deg,#fff,#ffe27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#adminLogin input{background:rgba(6,4,28,.8)!important;border:1.5px solid rgba(120,100,255,.5)!important;color:#fff!important;border-radius:12px!important;outline:none}
+#adminLogin input:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(255,201,40,.2)}
+#adminLoginBtn{background:linear-gradient(#ffc928,#ff9a00)!important;color:#3a2400!important;border-radius:14px!important;padding:14px!important;font-size:16px;box-shadow:0 8px 22px rgba(255,170,0,.3)}
+/* mobile */
+@media(max-width:900px){
+  .side{position:sticky;top:0;z-index:30;padding:10px 12px;background:linear-gradient(180deg,#1b1470,#120d52);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .brand{font-size:18px}.brand small{display:none}
+  .nav{margin-top:8px;gap:6px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+  .nav button{padding:9px 13px;border-radius:99px;font-size:13px}
+  .nav button.active{box-shadow:0 6px 16px rgba(91,43,214,.5)}
+}
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .main{min-width:0;max-width:100%}
+  .section.grid{grid-template-columns:minmax(0,1fr)!important}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top{flex-wrap:wrap}
+  .form,.bk-grid-2{grid-template-columns:minmax(0,1fr)}
+  .card{min-width:0}
+}
+@media(max-width:600px){
+  .main{padding:12px}.top{padding:12px 14px;border-radius:16px}.top h1{font-size:19px}
+  .stat{padding-left:60px;padding-right:10px}.stat .num{font-size:18px;overflow-wrap:anywhere}
+  .toast{left:12px;right:12px;bottom:12px;max-width:none;text-align:center}
+}
+.dep-num{margin-top:5px;font-size:12px;color:#d6d3ff;white-space:nowrap;letter-spacing:.2px}.dep-num b{color:#ffd23f;font-size:15px;font-weight:900}.dep-num .badge{margin-left:4px;font-size:10px}.dep-num-none{color:var(--muted);font-style:italic;white-space:normal}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="admin-login-box" class="card auth-box">
-      <h3>🔐 Admin Login</h3>
-      <div class="row"><input type="email" id="adm-email" placeholder="Admin Email"></div>
-      <div class="row"><input type="password" id="adm-pass" placeholder="Password"></div>
-      <div class="row"><button type="button" class="btn btn-primary" id="adm-login-btn" style="width:100%">Login</button></div>
-      <div class="msg-line" id="adm-login-msg" style="color:#fca5a5"></div>
+
+<div id="adminLogin" style="min-height:100vh;display:none;place-items:center;padding:20px;background:radial-gradient(circle at top,#102a39 0,#071018 55%,#050b10 100%);color:#edf6fb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;">
+  <div style="width:min(420px,100%);padding:24px;border:1px solid #1e3949;border-radius:18px;background:#0d1a24;box-shadow:0 20px 60px #0006;">
+    <h2 style="margin:0 0 6px;">🛡️ Admin Login</h2><p style="color:#91a8b6;font-size:13px;margin:0 0 18px;">গেমিং জোন ইডি — Admin Control Center</p>
+    <label for="adminLoginEmail" style="display:block;margin:10px 0 6px;font-size:13px;">Admin Email</label><input id="adminLoginEmail" type="email" autocomplete="username" placeholder="Admin email" style="width:100%;padding:12px;border-radius:10px;border:1px solid #1e3949;background:#08141d;color:#edf6fb;box-sizing:border-box;">
+    <label for="adminLoginPassword" style="display:block;margin:12px 0 6px;font-size:13px;">Password</label><input id="adminLoginPassword" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;padding:12px;border-radius:10px;border:1px solid #1e3949;background:#08141d;color:#edf6fb;box-sizing:border-box;">
+    <button id="adminLoginBtn" type="button" style="width:100%;margin-top:16px;padding:12px;border:0;border-radius:10px;background:#54e0a7;color:#062016;font-weight:800;">Login</button>
+    <div id="adminLoginStatus" role="status" style="white-space:pre-wrap;color:#ffbd5a;font-size:13px;margin-top:12px;"></div>
+  </div>
+</div>
+
+<div id="app" class="app">
+<aside class="side">
+  <div class="brand">গেমিং জোন ইডি <small>ADMIN CONTROL CENTER</small></div>
+  <div class="nav">
+    <button class="active" data-page="overview">📊 Overview</button>
+    <button data-page="users">👥 Users</button>
+    <button data-page="requests"><span>💳 Requests</span><span class="nav-badge zero" id="navReqBadge">0</span></button>
+    <button data-page="support">🆘 Help Center</button>
+    <button data-page="games">🎮 Games & Config</button>
+    <button data-page="announcement">📢 Announcement</button>
+    <button data-page="audit">🛡️ Audit Log</button>
+  </div>
+  
+</aside>
+<main class="main">
+<div id="adminSetupBanner" class="card" style="display:none;border-color:#ffc928;margin-bottom:14px">
+  <h2 style="margin-top:0">🔐 অ্যাডমিন সেটআপ (একবারের কাজ)</h2>
+  <div class="notice" id="adminSetupText" style="margin-bottom:10px">এখনও কোনো অ্যাডমিন নিবন্ধিত নেই। নিচের বাটন চাপলে <b>এই অ্যাকাউন্ট</b> অ্যাডমিন হিসেবে নিবন্ধিত হবে, আর এরপর অন্য কেউ এই পেজে ঢুকতে পারবে না। কাজটা নতুন Firebase Rules Publish করার <b>আগে</b> করতে হবে।</div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:10px">আপনার UID: <span id="adminSetupUid" style="color:#fff;word-break:break-all"></span> <button class="btn" type="button" id="adminSetupCopy" style="padding:3px 9px">📋</button></div>
+  <div class="row"><button class="btn primary" type="button" id="adminSetupBtn">✅ আমাকে অ্যাডমিন বানান</button><span id="adminSetupMsg" style="font-size:12px;color:var(--muted)"></span></div>
+</div>
+
+
+
+
+  <div class="top"><div><h1 id="pageTitle">Overview</h1>
+
+
+<div id="adminEmail" style="color:var(--muted);font-size:12px;margin-top:4px"></div></div><div class="row"><span class="pill">● ADMIN SESSION</span><button id="adminSignOutBtn" type="button" class="btn">Sign out</button></div></div>
+
+  <section id="overview" class="page active">
+    <div class="grid">
+      <div class="card stat"><div class="label">Total users</div><div id="sUsers" class="num">—</div></div>
+      <div class="card stat"><div class="label">Total balance</div><div id="sBalance" class="num">—</div></div>
+      <div class="card stat"><div class="label">Deposit requests</div><div id="sDeposits" class="num">—</div></div>
+      <div class="card stat"><div class="label">Withdrawal requests</div><div id="sWithdrawals" class="num">—</div></div>
     </div>
-
-    <div id="admin-app" class="hidden">
-      <div class="top-bar">
-        <div class="brand">✈️ গেমিং জোন ইডি — Admin</div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span id="adm-user-email" style="font-size:0.78rem;color:var(--muted)"></span>
-          <button type="button" class="btn btn-bad" id="adm-logout-btn">Logout</button>
-        </div>
+    <div class="grid" style="margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="card stat"><div class="label">🏆 Shared Prize Pool (80% ফান্ড)</div><div id="sPoolBalance" class="num" style="color:#6dffa0">৳0.00</div></div>
+      <div class="card stat"><div class="label">🏦 Company Profit (20% লাভ)</div><div id="sCompanyProfit" class="num" style="color:#ffd23f">৳0.00</div></div>
+    </div>
+    <div class="section grid" style="grid-template-columns:1.2fr .8fr">
+      <div class="card"><h2>Game activity</h2><div id="gameStats" class="notice">Loading…</div></div>
+      <div class="card"><h2>Security</h2><div class="notice">স্বয়ংক্রিয় ৮০/২০ Shared Prize Pool চালু আছে: প্রতিটি অনুমোদিত ডিপোজিটের ২০% সরাসরি কোম্পানি প্রফিটে এবং ৮০% শেয়ার্ড প্রাইজ পুলে জমা হয়।</div></div>
+    </div>
+    <div class="card danger-zone-card" style="margin:18px 0 0;">
+      <h3 style="margin:0 0 6px;">⚠️ Danger Zone — Reset Data</h3>
+      <p style="margin:0 0 10px;opacity:.82;">Admin/request/config/statistics data reset করা যাবে। <b>User Balance কোনোভাবেই কাটবে বা পরিবর্তন হবে না।</b> এই কাজ Undo করা যাবে না।</p>
+      <div class="row" style="margin-bottom:10px">
+        <button id="addPoolSeedBtn" type="button" class="btn primary">➕ Add Seed to Prize Pool (80% Fund)</button>
+        <button id="resetPoolBtn" type="button" class="btn danger">🧹 Reset Prize Pool to ৳0.00</button>
+        <button id="resetAllBtn" type="button" class="btn danger">♻️ Reset Everything — Keep User Balance</button>
       </div>
+      <div id="resetAllStatus" style="margin-top:8px;"></div>
+    </div>
+  </section>
 
-      <div class="nav-tabs">
-        <button type="button" class="tab-btn active" data-tab="overview">📊 Overview</button>
-        <button type="button" class="tab-btn" data-tab="requests">💳 Requests (<span id="pending-req-badge">0</span>)</button>
-        <button type="button" class="tab-btn" data-tab="settings">⚙️ Pool &amp; Games</button>
+  <section id="users" class="page">
+    <div class="card" id="regBonusCard">
+      <h2>🎁 Registration Bonus (নতুন সদস্য)</h2>
+      <div class="notice" style="margin-bottom:12px">নতুন কেউ রেজিস্ট্রেশন করলে তার Bonus Box-এ এই টাকা আসবে (claim করলে মেইন ব্যালেন্সে যোগ হবে, bonus turnover নিয়ম প্রযোজ্য)। এখানে টাকার অঙ্ক নিজের হাতে লিখে দিন, আর চাইলে এক ক্লিকে বোনাস বন্ধ করুন। বন্ধ করলে নতুন অ্যাকাউন্ট আর বোনাস পাবে না, আগে দেওয়া বোনাস অপরিবর্তিত থাকবে।</div>
+      <div id="regBonusState" class="notice" style="font-weight:800;margin-bottom:12px"></div>
+      <div class="form">
+        <div class="field"><label>Bonus amount (৳)</label><input id="regBonusAmount" type="number" min="1" max="100000" step="1" placeholder="e.g. 60"></div>
+        <div class="field"><label>Claim করার সময় (ঘণ্টা)</label><input id="regBonusHours" type="number" min="1" max="720" step="1" placeholder="24"></div>
       </div>
+      <div class="row" style="margin-top:12px">
+        <button id="regBonusSaveBtn" class="btn primary" type="button">💾 Save Amount</button>
+        <button id="regBonusToggleBtn" class="btn" type="button">⏸ বোনাস বন্ধ করুন</button>
+        <span id="regBonusMsg" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Extra Bonus Coins</h2>
+      <div class="notice" style="margin-bottom:12px">নির্দিষ্ট user-কে transparent bonus হিসেবে coins যোগ করা যাবে। এটি Boxing King-এর winning probability বা game outcome পরিবর্তন করে না।</div>
+      <div class="form">
+        <div class="field"><label>Select user</label><select id="bonusUser"><option value="">Select a user…</option></select></div>
+        <div class="field"><label>Bonus Name / Type</label><input id="bonusTitle" type="text" maxlength="80" placeholder="e.g. Free Bonus / Login Bonus"></div>
+        <div class="field"><label>Bonus coins</label><input id="bonusAmount" type="number" min="1" step="1" placeholder="e.g. 500"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="giveBonusBtn" class="btn primary">Give Bonus</button>
+        <button id="giveAllBonusBtn" class="btn">Give Same Bonus to All Users</button>
+      </div>
+      <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+        <h3 style="margin:0 0 6px">🎯 Bonus Turnover Control</h3>
+        <div class="notice" style="margin-bottom:10px">নতুন Bonus claim করার সময় এই multiplier ব্যবহার হবে। উদাহরণ: 10× হলে 100 bonus-এর turnover requirement 1,000 হবে। আগে claim করা bonus-এর multiplier পরিবর্তন হবে না। শুধু claim করা bonus-এর অঙ্ক × multiplier টার্নওভারে যোগ হবে; main balance যোগ হবে না। আগের বাকি turnover-এর সঙ্গে নতুন requirement যোগ হবে। balance ৳1-এর নিচে নামলে বাকি turnover complete হবে। Deposit approval-এর পর আগের নিয়মে ৬ ঘণ্টার withdrawal lock আলাদাভাবে থাকবে।</div>
+        <div class="form">
+          <div class="field"><label>Turnover multiplier (×)</label><input id="bonusTurnoverMultiplierInput" type="number" min="1" max="100" step="1" value="10"></div>
+          <div class="field"><label>Current setting</label><input id="bonusTurnoverCurrent" type="text" value="10×" readonly></div>
+        </div>
+        <div class="row" style="margin-top:10px"><button id="saveBonusTurnoverBtn" class="btn primary" type="button">💾 Save Turnover Setting</button><span id="bonusTurnoverStatus" style="font-size:12px;color:var(--muted)"></span></div>
+      </div>
+      <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+        <h3 style="margin:0 0 6px">💳 Deposit Turnover Control</h3>
+        <div class="notice" style="margin-bottom:10px">কেউ ডিপোজিট করলে (অ্যাডমিন Approve করার পর) তাকে উইথড্র করার আগে <b>ডিপোজিটের অঙ্ক × এই multiplier</b> সমান বেট ধরতে হবে। এটা বোনাস টার্নওভারের সাথে একই "বাকি টার্নওভার"-এ যোগ হয়। ১× মানে ৳৫০০ ডিপোজিটে ৳৫০০ বেট। ০ দিলে ডিপোজিট টার্নওভার বন্ধ। শুধু পরের Approve থেকে প্রযোজ্য, আগের ডিপোজিট বদলায় না।</div>
+        <div class="form">
+          <div class="field"><label>Deposit turnover multiplier (×)</label><input id="depositTurnoverMultiplierInput" type="number" min="0" max="100" step="0.5" value="1"></div>
+          <div class="field"><label>Current setting</label><input id="depositTurnoverCurrent" type="text" value="1×" readonly></div>
+        </div>
+        <div class="row" style="margin-top:10px"><button id="saveDepositTurnoverBtn" class="btn primary" type="button">💾 Save Deposit Turnover</button><span id="depositTurnoverStatus" style="font-size:12px;color:var(--muted)"></span></div>
+      </div>
+    </div>
+    <div class="card section"><input id="userSearch" class="search" placeholder="Search by email, phone or UID…"><div class="table-wrap"><table class="table"><thead><tr><th>User</th><th>Phone Number</th><th>Balance</th><th>Bonus Turnover</th><th>Games</th><th>Wins</th><th>Boxing</th><th>Last activity</th><th>Action</th></tr></thead><tbody id="usersBody"></tbody></table></div></div>
+  </section>
 
-      <!-- OVERVIEW -->
-      <section id="tab-overview" class="panel active">
-        <div class="grid-2">
-          <div class="stat-card"><div class="stat-label">Total users</div><div class="stat-val" id="st-users">0</div></div>
-          <div class="stat-card"><div class="stat-label">Total balance</div><div class="stat-val" id="st-bal">0.00</div></div>
-          <div class="stat-card"><div class="stat-label">Deposit requests</div><div class="stat-val" id="st-dep">0</div></div>
-          <div class="stat-card"><div class="stat-label">Withdrawal requests</div><div class="stat-val" id="st-wit">0</div></div>
-          <div class="stat-card"><div class="stat-label">🏆 Shared Prize Pool (80% ফান্ড)</div><div class="stat-val green" id="st-pool">৳0.00</div></div>
-          <div class="stat-card"><div class="stat-label">🏦 Company Profit (20% লাভ)</div><div class="stat-val" id="st-profit">৳0.00</div></div>
-        </div>
+  <section id="requests" class="page">
+    <div class="card"><h2>Deposit requests</h2>
 
-        <div class="card">
-          <h3>🏆 Shared Prize Pool (80% ফান্ড) নিয়ন্ত্রণ</h3>
-          <div class="row">
-            <input type="number" id="pool-set-input" step="0.01" placeholder="নতুন Pool ব্যালেন্স (যেমন: 0 বা 1000)">
-            <button type="button" class="btn btn-ok" id="pool-set-btn">Set Pool</button>
-            <button type="button" class="btn btn-bad" id="pool-reset-btn">Reset Pool (0.00)</button>
-          </div>
-          <div class="row">
-            <input type="number" id="profit-set-input" step="0.01" placeholder="নতুন Company Profit (যেমন: 0)">
-            <button type="button" class="btn btn-warn" id="profit-set-btn">Set Profit</button>
-            <button type="button" class="btn btn-bad" id="profit-reset-btn">Reset Profit (0.00)</button>
-          </div>
-          <div class="msg-line" id="pool-msg"></div>
-        </div>
-      </section>
-
-      <!-- REQUESTS -->
-      <section id="tab-requests" class="panel">
-        <div class="card">
-          <h3>➕ Pending Deposits (Approve করলে ৮০% Pool ও ২০% Profit-এ যাবে)</h3>
-          <div id="dep-req-list">লোড হচ্ছে...</div>
-        </div>
-        <div class="card">
-          <h3>📤 Pending Withdrawals</h3>
-          <div id="wit-req-list">লোড হচ্ছে...</div>
-        </div>
-      </section>
-
-      <!-- SETTINGS -->
-      <section id="tab-settings" class="panel">
-        <div class="card">
-          <h3>📣 Lobby Announcement &amp; Payment Numbers</h3>
-          <div class="row"><input type="text" id="cfg-announce" placeholder="লবি ঘোষণা লিখুন..."></div>
-          <div class="row">
-            <input type="text" id="cfg-bkash" placeholder="bKash নম্বর (01XXXXXXXXX)">
-            <input type="text" id="cfg-nagad" placeholder="Nagad নম্বর (01XXXXXXXXX)">
-          </div>
-          <div class="row"><button type="button" class="btn btn-primary" id="save-basic-cfg-btn">Save Announcement &amp; Numbers</button></div>
-          <div class="msg-line" id="basic-cfg-msg"></div>
-        </div>
-
-        <div class="card">
-          <h3>🎰 Slot &amp; Aviator RTP / Max Config</h3>
-          <div class="row">
-            <input type="number" id="cfg-bk-rtp" step="0.05" placeholder="Boxing King RTP (default 1.0)">
-            <input type="number" id="cfg-fk-rtp" step="0.05" placeholder="Flag King RTP (default 1.0)">
-          </div>
-          <div class="row">
-            <input type="number" id="cfg-cg-rtp" step="0.05" placeholder="Color Gems RTP (default 1.0)">
-            <input type="number" id="cfg-av-max" step="1" placeholder="Aviator Max Mult (1-1000)">
-          </div>
-          <div class="row"><button type="button" class="btn btn-ok" id="save-game-cfg-btn">Save Game Config</button></div>
-          <div class="msg-line" id="game-cfg-msg"></div>
-        </div>
-      </section>
+<!-- Payment Number: ONLY in Deposit Requests -->
+<div id="depositPaymentNumberCard" class="card" style="margin:14px 0;">
+  <h3 style="margin:0 0 6px;">📱 Deposit Payment Numbers</h3>
+  <div class="form" style="margin-top:10px;">
+    <div class="field">
+      <label>বিকাশ (Bkash) নাম্বার</label>
+      <input id="depositBkashNumberInput" type="text" inputmode="numeric" placeholder="বিকাশ ডিপোজিট নাম্বার">
+    </div>
+    <div class="field">
+      <label>নগদ (Nagad) নাম্বার</label>
+      <input id="depositNagadNumberInput" type="text" inputmode="numeric" placeholder="নগদ ডিপোজিট নাম্বার">
     </div>
   </div>
+  <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <button id="saveDepositPaymentNumberBtn" type="button" class="btn primary">💾 Save Numbers</button>
+  </div>
+  <div style="font-size:12px;color:var(--muted);margin-top:8px;">যে method-এর নাম্বার খালি থাকবে, User-এর Deposit-এ সেই method সাময়িকভাবে বন্ধ থাকবে।</div>
+  <div id="depositPaymentNumberStatus" style="margin-top:8px;"></div>
+</div>
 
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyAyTOnCm5IuPcB-yvGjFl3KbwRVxNrcNSY",
-      authDomain: "ff-to-gaming-4ea1b.firebaseapp.com",
-      databaseURL: "https://ff-to-gaming-4ea1b-default-rtdb.firebaseio.com",
-      projectId: "ff-to-gaming-4ea1b",
-      storageBucket: "ff-to-gaming-4ea1b.appspot.com",
-      messagingSenderId: "816776130875",
-      appId: "1:816776130875:web:c3e7984e0de53cbd89871e"
-    };
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    const auth = firebase.auth();
-    const db = firebase.database();
 
-    const fmt2 = n => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", """: "&quot;", "'": "&#39;" }[c]));
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        const target = document.getElementById("tab-" + btn.dataset.tab);
-        if (target) target.classList.add("active");
+
+
+<div class="table-wrap"><table class="table"><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>TrxID / দেখানো নম্বর</th><th>Status</th><th>Action</th></tr></thead><tbody id="depositsBody"></tbody></table></div></div>
+    <div class="card section"><h2>Withdrawal requests</h2><div class="table-wrap"><table class="table"><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Account</th><th>Status</th><th>Action</th></tr></thead><tbody id="withdrawalsBody"></tbody></table></div></div>
+  </section>
+
+
+
+  <section id="support" class="page">
+    <div class="card">
+      <h3 style="margin-top:0;">🆘 Private Help Center</h3>
+      <p style="opacity:.78;font-size:13px;">প্রতিটি user-এর conversation আলাদা। Admin এখানে user-এর message দেখে reply দিতে পারবেন।</p>
+      <div style="display:grid;grid-template-columns:minmax(170px,.8fr) minmax(0,1.5fr);gap:12px;">
+        <div id="supportUserList" style="border:1px solid var(--line);border-radius:12px;padding:8px;max-height:520px;overflow:auto;"></div>
+        <div>
+          <div id="supportSelectedUser" style="font-weight:800;margin-bottom:8px;">কোনো user নির্বাচন করুন</div>
+          <div id="supportMessages" style="height:380px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(0,0,0,.12);"></div>
+          <div style="display:flex;gap:7px;margin-top:8px;"><input id="supportReply" maxlength="500" placeholder="Reply লিখুন..." style="flex:1;min-width:0;"><button id="supportSend" class="btn primary" type="button">Send</button></div>
+          <div id="supportStatus" style="font-size:12px;margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="games" class="page">
+    <div class="bk-control-card">
+      <h2 class="bk-title">🥊 বক্সিং কিং কন্ট্রোল <span style="font-size:14px;color:#aab4c1">(Settings)</span></h2>
+      <div class="notice" style="margin-bottom:6px">এই কন্ট্রোলগুলো Boxing King-এর গেম চালু/বন্ধ এবং বেট অপশন সেভ করবে। জয়-পরাজয় স্বয়ংক্রিয়ভাবে ৮০/২০ Shared Prize Pool সিস্টেমে নিয়ন্ত্রিত হয়।</div>
+
+      <div class="bk-row">
+        <div><div class="bk-label">গেম চালু/বন্ধ (Enable/Disable)</div><div class="bk-help">বন্ধ করলে Boxing King-এর spin শুরু করা যাবে না।</div></div>
+        <label class="bk-switch"><input id="bkEnabled" type="checkbox"><span class="bk-slider"></span></label>
+      </div>
+
+      <div class="bk-row" style="display:block">
+        <div class="bk-label" style="margin-bottom:8px">বেট অপশনসমূহ (কোমা দিয়ে লিখুন)</div>
+        <input id="bkBetOptions" class="bk-input" type="text" placeholder="1.00, 2.00, 3.00, 5.00, 10.00">
+      </div>
+
+
+
+      <button id="saveConfig" class="bk-save" type="button">বক্সিং কিং সেটিংস সেভ করুন</button>
+      <div id="configMsg" class="bk-status"></div>
+
+      <div class="bk-control-card" style="margin-top:14px;padding:14px;border-color:rgba(255,204,0,.25);">
+        <h3 class="bk-title" style="font-size:17px;">✈️ Aviator — Random Crash System</h3>
+        <div class="notice" style="margin-bottom:10px">র‍্যান্ডম ফলাফল থাকবে—লো মাল্টিপ্লায়ার সাধারণত বেশি, হাই মাল্টিপ্লায়ার ধীরে ধীরে বিরল হবে। কোনো বাধ্যতামূলক পালাবদল থাকবে না। নিচের মানটি শুধু সর্বোচ্চ সীমা; এটি নির্দিষ্ট ক্র্যাশ পয়েন্ট ঠিক করে না।</div>
+        <div class="bk-label" style="margin-bottom:8px">সর্বোচ্চ Crash Multiplier (ঐচ্ছিক)</div>
+        <input id="avMaxMultiplier" class="bk-input" type="number" min="1.01" max="38.94" step="0.01" placeholder="খালি রাখলে ডিফল্ট সীমা 38.94x">
+        <div class="bk-help" style="margin:7px 0">উদাহরণ: 10 লিখলে কোনো রাউন্ড 10x-এর বেশি যাবে না; তার নিচে ক্র্যাশ পয়েন্ট র‍্যান্ডম থাকবে। 1.01–38.94 পর্যন্ত দেওয়া যাবে।</div>
+        <button id="saveAvConfig" class="bk-save" type="button">Aviator সেটিংস সেভ করুন</button>
+        <div id="avConfigMsg" class="bk-status">র‍্যান্ডম মোড চালু।</div>
+      </div>
+
+
+
+      <div class="bk-control-card" style="margin-top:14px;padding:14px;border-color:rgba(116,180,255,.25);">
+        <h3 class="bk-title" style="font-size:17px;">💎 Color Gems — Scatter ও Free Spin কন্ট্রোল</h3>
+        <div class="notice" style="margin-bottom:10px">Color Gems-এর জয়-পরাজয় স্বয়ংক্রিয়ভাবে ৮০/২০ Shared Prize Pool দ্বারা নিয়ন্ত্রিত হয়। নিচ থেকে শুধু Scatter এবং Free Spin সেটিংস পরিবর্তন করতে পারবেন।</div>
+        <div class="bk-preset-wrap" style="margin-top:12px">
+          <div class="bk-preset-title">⭐ Scatter / Free Spin সেটিং</div>
+          <div class="notice" style="margin-bottom:8px">প্রতি রাউন্ডে ৩টি বা বেশি Scatter মিলে Free Spin চালু হওয়ার সম্ভাবনা এই সংখ্যাই। মাঝে মাঝে ১–২টি Scatter আপনাআপনি পড়বে (কোনো বোনাস ছাড়া)। Free Spin-এ ব্যালেন্স থেকে টাকা কাটে না, জয় গুণক অনুযায়ী বাড়ে।</div>
+          <label class="bk-preset-title" style="display:block;margin-top:6px">Scatter চালু</label>
+          <select id="cgScatterEnabled" class="bk-input"><option value="true">চালু</option><option value="false">বন্ধ</option></select>
+          <label class="bk-preset-title" style="display:block;margin-top:6px">Free Spin চালু হওয়ার সম্ভাবনা (% প্রতি রাউন্ড, 0–10, প্রস্তাবিত 0.7)</label>
+          <input id="cgScatterChance" class="bk-input" type="number" min="0" max="10" step="0.1">
+          <label class="bk-preset-title" style="display:block;margin-top:6px">প্রথমে কতটি Free Spin (1–50)</label>
+          <input id="cgScatterFreeSpins" class="bk-input" type="number" min="1" max="50" step="1">
+          <label class="bk-preset-title" style="display:block;margin-top:6px">নতুন Scatter-এ অতিরিক্ত Free Spin (0–20)</label>
+          <input id="cgScatterRetrigger" class="bk-input" type="number" min="0" max="20" step="1">
+          <label class="bk-preset-title" style="display:block;margin-top:6px">Free Spin-এ জয়ের গুণক (1–5)</label>
+          <input id="cgScatterWinMult" class="bk-input" type="number" min="1" max="5" step="0.5">
+          <label class="bk-preset-title" style="display:block;margin-top:6px">এক সেশনে সর্বোচ্চ Free Spin (1–100)</label>
+          <input id="cgScatterMaxSpins" class="bk-input" type="number" min="1" max="100" step="1">
+          <label class="bk-preset-title" style="display:block;margin-top:6px">এক সেশনে সর্বোচ্চ জয় (বাজির কত গুণ, 1–500)</label>
+          <input id="cgScatterMaxWinX" class="bk-input" type="number" min="1" max="500" step="1">
+        </div>
+        <button id="saveCgConfig" class="bk-save" type="button" style="margin-top:10px;">Color Gems সেটিং সেভ করুন</button>
+        <div id="cgConfigMsg" class="bk-status"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="announcement" class="page"><div class="card"><h2>Global announcement</h2><div class="field"><label>Message</label><textarea id="announcementText" placeholder="Announcement shown in the main app…"></textarea></div><div class="row" style="margin-top:12px"><button class="btn primary" id="saveAnnouncement">Publish</button><button class="btn" id="clearAnnouncement">Clear</button></div></div></section>
+
+  <section id="audit" class="page"><div class="card"><h2>Admin audit log</h2><div class="notice">Every dashboard action made by this console is recorded under <code>adminAudit</code>.</div><div class="table-wrap" style="margin-top:12px"><table class="table"><thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="auditBody"></tbody></table></div></div></section>
+</main></div>
+<div id="toast" class="toast hidden"></div>
+<div id="userModal" class="modal hidden"><div class="card"><h2>User details</h2><div id="userDetails"></div><div class="row" style="margin-top:14px"><button class="btn" id="closeModal">Close</button></div></div></div>
+
+<script>
+const firebaseConfig={apiKey:"AIzaSyAyTOnCm5IuPcB-yvGjFl3KbwRVxNrcNSY",authDomain:"ff-to-gaming-4ea1b.firebaseapp.com",databaseURL:"https://ff-to-gaming-4ea1b-default-rtdb.firebaseio.com",projectId:"ff-to-gaming-4ea1b",storageBucket:"ff-to-gaming-4ea1b.appspot.com",messagingSenderId:"816776130875",appId:"1:816776130875:web:c3e7984e0de53cbd89871e"};
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.database();
+let users={},wallets={},walletBlocked={},deposits={},withdrawals={},boxingConfig={},flagKingConfig={},colorGemsConfig={},aviatorConfig={},bonusTurnoverMultiplier=10;
+const $=id=>document.getElementById(id);
+function toast(m){$("toast").textContent=m;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2800)}
+function esc(v){return String(v??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function money(n){return Number(n||0).toFixed(2)}
+async function audit(action,target,details){if(!auth.currentUser)return;await db.ref("adminAudit").push({adminUid:auth.currentUser.uid,adminEmail:auth.currentUser.email||"",action,target:target||"",details:details||"",timestamp:firebase.database.ServerValue.TIMESTAMP})}
+function setPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$(p).classList.add("active");document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));$("pageTitle").textContent=p[0].toUpperCase()+p.slice(1)}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+$("closeModal").onclick=()=>$("userModal").classList.add("hidden");
+$("adminSignOutBtn").onclick=()=>auth.signOut().catch(e=>toast(e.message||String(e)));
+async function resetEverythingKeepBalance(){
+  const btn=$("resetAllBtn");
+  const typed=prompt("নিশ্চিত করতে RESET লিখুন। User Balance পরিবর্তন হবে না:");
+  if(typed!=="RESET"){ if(typed!==null) toast("Reset বাতিল করা হয়েছে"); return; }
+  if(!confirm("শেষবার নিশ্চিত করুন: User Balance একদম অপরিবর্তিত থাকবে। Reset চালাবেন?")) return;
+  if(btn) btn.disabled=true;
+  const status=$("resetAllStatus");
+  if(status) status.textContent="Resetting...";
+  try{
+    const snap=await db.ref().once("value");
+    const root=snap.val()||{};
+    const updates={};
+    ["adminRequests","adminSettings","adminAudit","auditLogs","config"].forEach(path=>{if(root[path]!==undefined) updates[path]=null});
+    const userRoot=root.users||{};
+    Object.keys(userRoot).forEach(uid=>{
+      const u=userRoot[uid]||{};
+      ["games","wins","boxingKingGames","boxingKingWins","extraBonusCoins"].forEach(field=>{
+        if(u[field]!==undefined) updates["users/"+uid+"/"+field]=null;
       });
     });
+    await db.ref().update(updates);
+    if(status) status.textContent="✅ Reset সম্পন্ন হয়েছে। User Balance অপরিবর্তিত আছে।";
+    await audit("reset_everything_keep_user_balance","root","User balances were intentionally preserved");
+    await loadAll();
+    toast("Reset complete — User Balance unchanged");
+  }catch(e){
+    if(status) status.textContent="❌ Reset করা যায়নি: "+(e.message||e);
+    toast(e.message||String(e));
+  }finally{ if(btn) btn.disabled=false; }
+}
+$("resetAllBtn").onclick=resetEverythingKeepBalance;
+$("addPoolSeedBtn").onclick=async()=>{
+  const raw=prompt("Shared Prize Pool-এ কত টাকা (৳) যোগ করবেন?");
+  if(raw===null) return;
+  const amt=Number(raw);
+  if(!Number.isFinite(amt)||amt<=0){toast("সঠিক পরিমাণ দিন");return;}
+  await db.ref("gamePool/availableBalance").transaction(v=>Number((Number(v||0)+amt).toFixed(2)));
+  await audit("add_pool_seed","gamePool/availableBalance",JSON.stringify({added:amt}));
+  toast("Prize Pool-এ ৳"+amt+" যোগ হয়েছে");
+};
+$("resetPoolBtn").onclick=async()=>{
+  if(!confirm("Shared Prize Pool (80% ফান্ড) এবং Company Profit রিসেট করে ৳0.00 করবেন?")) return;
+  await db.ref("gamePool").set({availableBalance:0,companyProfit:0,totalDeposited:0,updatedAt:Date.now()});
+  await audit("reset_game_pool","gamePool","Reset pool and profit to 0.00");
+  toast("Prize Pool ৳0.00 করা হয়েছে");
+};
 
-    document.getElementById("adm-login-btn").addEventListener("click", async () => {
-      const em = document.getElementById("adm-email").value.trim();
-      const pw = document.getElementById("adm-pass").value;
-      const msg = document.getElementById("adm-login-msg");
-      msg.textContent = "Logging in...";
-      try {
-        await auth.signInWithEmailAndPassword(em, pw);
-        msg.textContent = "";
-      } catch (e) {
-        msg.textContent = e.message || "Login failed";
-      }
-    });
+async function loadAll(){
+ const [u,dep,wd,c,fk,cg,av,auditSnap,bt]=await Promise.all([
+   db.ref("users").once("value"),
+   db.ref("adminRequests/deposits").once("value"),
+   db.ref("adminRequests/withdrawals").once("value"),
+   db.ref("config/boxingKing").once("value"),
+   db.ref("config/flagKing").once("value"),
+   db.ref("config/colorGems").once("value"),
+   db.ref("config/aviator").once("value"),
+   db.ref("adminAudit").limitToLast(100).once("value"),
+   db.ref("config/bonusTurnoverMultiplier").once("value").catch(e=>{console.warn("bonusTurnoverMultiplier read failed; using default 10",e);return {val:()=>10};})
+ ]);
+ users=u.val()||{};
+ deposits=dep.val()||{};
+ withdrawals=wd.val()||{};
+ boxingConfig=c.val()||{};
+ flagKingConfig=fk.val()||{};
+ colorGemsConfig=cg.val()||{};
+ aviatorConfig=av.val()||{};
+ const configuredMultiplier=Number(bt.val());
+ bonusTurnoverMultiplier=Number.isFinite(configuredMultiplier)&&configuredMultiplier>=1&&configuredMultiplier<=100?configuredMultiplier:10;
+ render();
+ renderConfig();
+ renderAudit(auditSnap.val()||{});
+}
 
-    document.getElementById("adm-logout-btn").addEventListener("click", async () => {
-      await auth.signOut();
-      window.location.reload();
-    });
+function populateBonusUsers(){
+  const sel=$("bonusUser");
+  if(!sel)return;
+  const current=sel.value;
+  sel.innerHTML='<option value="">Select a user…</option>'+Object.entries(users)
+    .sort((a,b)=>String(a[1].email||"").localeCompare(String(b[1].email||"")))
+    .map(([uid,u])=>`<option value="${esc(uid)}">${esc(u.email||uid)} — ${money(u.balance)} coins</option>`).join("");
+  if(users[current])sel.value=current;
+}
+async function giveBonus(uid, amount, title){
+  const n=Number(amount);
+  const bonusTitle=String(title||"").trim();
+  if(!bonusTitle){toast("Bonus Name / Type লিখুন");return}
+  if(!uid||!Number.isFinite(n)||n<=0){toast("Valid user and positive bonus amount required");return}
+  const bonusId=db.ref("users/"+uid+"/bonuses").push().key;
+  const now=Date.now();
+  const bonus={title:bonusTitle,amount:n,createdAt:now,expiresAt:now+(5*60*60*1000),status:"pending",grantedBy:auth.currentUser?.email||"admin"};
+  await db.ref("users/"+uid+"/bonuses/"+bonusId).set(bonus);
+  await audit("grant_bonus",uid,JSON.stringify({title:bonusTitle,amount:n,bonusId,expiresAt:bonus.expiresAt}));
+  await loadAll();
+  toast("Bonus added to Bonus Box");
+}
+$("giveBonusBtn").onclick=async()=>{
+  try{await giveBonus($("bonusUser").value,$("bonusAmount").value,$("bonusTitle").value)}
+  catch(e){toast(e.message)}
+};
+$("giveAllBonusBtn").onclick=async()=>{
+  const n=Number($("bonusAmount").value);
+  const bonusTitle=String($("bonusTitle").value||"").trim();
+  if(!bonusTitle){toast("Bonus Name / Type লিখুন");return}
+  if(!Number.isFinite(n)||n<=0){toast("Enter a positive bonus amount");return}
+  const entries=Object.keys(users);
+  if(!entries.length){toast("No users found");return}
+  if(!confirm(`Give ${n} bonus coins to all ${entries.length} users?`))return;
+  const now=Date.now(), updates={};
+  entries.forEach(uid=>{
+    const bonusId=db.ref("users/"+uid+"/bonuses").push().key;
+    updates["users/"+uid+"/bonuses/"+bonusId]={title:bonusTitle,amount:n,createdAt:now,expiresAt:now+(5*60*60*1000),status:"pending",grantedBy:auth.currentUser?.email||"admin"};
+  });
+  await db.ref().update(updates);
+  await audit("grant_bonus_all","all_users",JSON.stringify({title:bonusTitle,amount:n,userCount:entries.length,expiresInHours:5}));
+  await loadAll();
+  toast("Bonus added to all users' Bonus sections");
+};
 
-    let latestDeposits = {};
-    let latestWithdrawals = {};
+function render(){
+ populateBonusUsers();
+ const arr=Object.entries(users);$("sUsers").textContent=arr.length;$("sBalance").textContent=arr.reduce((s,[,u])=>s+Number(u.balance||0),0).toFixed(2);$("sDeposits").textContent=Object.keys(deposits).length;$("sWithdrawals").textContent=Object.keys(withdrawals).length;
+ const games=arr.reduce((s,[,u])=>s+Number(u.games||0),0),wins=arr.reduce((s,[,u])=>s+Number(u.wins||0),0),bg=arr.reduce((s,[,u])=>s+Number(u.boxingKingGames||0),0),bw=arr.reduce((s,[,u])=>s+Number(u.boxingKingWins||0),0);$("gameStats").innerHTML=`Aviator games: <b>${games}</b> · wins: <b>${wins}</b><br>Boxing King games: <b>${bg}</b> · wins: <b>${bw}</b>`;
+ const q=$("userSearch").value.toLowerCase();$("usersBody").innerHTML=arr.filter(([uid,u])=>(uid+" "+(u.email||"")+" "+(u.phone||u.phoneNumber||"")+" "+walletNumbers(uid)).toLowerCase().includes(q)).map(([uid,u])=>{const ts=getLastActivity(u),t=u.bonusTurnover||{},req=Math.max(0,Number(t.required||0)),done=Math.min(req,Math.max(0,Number(t.completed||0))),left=Math.max(0,req-done),turnLabel=req?(left<=0?'Complete':`${money(done)} / ${money(req)}<br><small>বাকি ${money(left)}</small>`):'—',phone=String(u.phone||u.phoneNumber||walletPhone(uid)).trim(),phoneCell=phone?`<a href="tel:${esc(phone)}" style="color:#67a8ff;text-decoration:none;font-weight:800">📞 ${esc(phone)}</a>`:'<span style="color:var(--muted)">Not provided</span>';return `<tr><td><b>${esc(u.email||"—")}</b><br><small>${esc(uid)}</small></td><td>${phoneCell}</td><td>${money(u.balance)}</td><td>${turnLabel}</td><td>${u.games||0}</td><td>${u.wins||0}</td><td>${u.boxingKingWins||0}/${u.boxingKingGames||0}</td><td>${ts?esc(new Date(ts).toLocaleString()):"—"}</td><td><button class="btn" onclick="viewUser('${esc(uid)}')">View</button> <button class="btn danger" onclick="removeUser('${esc(uid)}')">Remove</button></td></tr>`}).join("")||`<tr><td colspan="9">No users found.</td></tr>`;
+ renderRequests();
+}
+$("userSearch").oninput=render;
+function getLastActivity(u){
+  const candidates=[u.lastActiveAt,u.lastLoginAt,u.updatedAt,u.lastPlayedAt];
+  const valid=candidates.map(Number).filter(v=>Number.isFinite(v)&&v>0);
+  return valid.length?Math.max(...valid):null;
+}
+window.removeUser=async uid=>{
+  const u=users[uid]||{};
+  if(!uid){toast("Invalid user");return}
+  if(!confirm(`Remove ${u.email||uid}? This deletes the user's Realtime Database profile, including balance and game data.`))return;
+  const btns=[...document.querySelectorAll(`button[onclick*="removeUser(\'${uid.replace("\'","\\\'")}\')"]`)];
+  btns.forEach(b=>b.disabled=true);
+  try{
+    const ref=db.ref("users/"+uid);
+    const snap=await ref.once("value");
+    if(!snap.exists()){toast("User already removed");await loadAll();return}
+    await ref.set(null);
+    const verify=await ref.once("value");
+    if(verify.exists()) throw new Error("User was not removed. Check Firebase Database Rules/permissions.");
+    delete users[uid];
+    render();
+    try{await audit("remove_user",uid,JSON.stringify({email:u.email||"",balance:Number(u.balance||0)}))}catch(auditError){console.warn("Remove audit failed:",auditError)}
+    toast("User removed successfully");
+  }catch(e){
+    console.error("removeUser failed",e);
+    const msg=e?.message||String(e);
+    toast(/permission_denied|permission denied|PERMISSION_DENIED/i.test(msg)?"Firebase Permission Denied — Database Rules/ Admin access check করুন":"User remove failed: "+msg);
+  }finally{btns.forEach(b=>b.disabled=false)}
+};
 
-    function renderDeposits() {
-      const box = document.getElementById("dep-req-list");
-      const pending = Object.entries(latestDeposits || {}).filter(([, d]) => d && d.status === "pending");
-      document.getElementById("st-dep").textContent = String(pending.length);
-      updatePendingBadge();
-      if (!pending.length) {
-        box.innerHTML = "<div style='color:#94a3b8'>কোনো pending deposit নেই।</div>";
-        return;
-      }
-      box.innerHTML = pending.map(([id, d]) => {
-        const amt = Number(d.amount || 0);
-        const p80 = (amt * 0.80).toFixed(2);
-        const p20 = (amt * 0.20).toFixed(2);
-        return "<div class='req-item'>" +
-          "<div><b>User:</b> " + esc(d.email || d.uid) + " | <b>Amount:</b> ৳" + fmt2(amt) + " (" + esc((d.method || "").toUpperCase()) + ")</div>" +
-          "<div><b>TrxID:</b> " + esc(d.trxId || "-") + " • <b>80% Pool:</b> +৳" + p80 + " • <b>20% Profit:</b> +৳" + p20 + "</div>" +
-          "<div class='row' style='margin-top:8px;margin-bottom:0'>" +
-            "<button type='button' class='btn btn-ok' onclick='approveDeposit("" + esc(id) + "")'>✓ Approve (80/20)</button>" +
-            "<button type='button' class='btn btn-bad' onclick='rejectDeposit("" + esc(id) + "")'>✕ Reject</button>" +
-          "</div></div>";
-      }).join("");
+function walletPhone(uid){var w=wallets[uid]||{};return (w.bkash&&w.bkash.number)||(w.nagad&&w.nagad.number)||"";}
+function walletNumbers(uid){var w=wallets[uid]||{};return [(w.bkash&&w.bkash.number)||"",(w.nagad&&w.nagad.number)||""].join(" ");}
+function walletPanel(uid){
+  var w=wallets[uid]||{}, blocked=!!walletBlocked[uid];
+  function row(p,label){
+    var x=w[p]; var has=x&&x.number;
+    return '<div class="wl-admin-row"><span><b>'+label+':</b> '+(has?esc(x.number)+' <small style="color:var(--muted)">('+(x.addedAt?new Date(x.addedAt).toLocaleString():"")+')</small>':'<i style="color:var(--muted)">যোগ করা নেই</i>')+'</span>'+(has?'<button class="btn danger" onclick="adminDeleteWallet(\''+esc(uid)+'\',\''+p+'\')">মুছুন</button>':'')+'</div>';
+  }
+  return '<hr style="border-color:var(--line)"><b>Wallets (ইউজারের জমা রাখা নম্বর)</b>'+row("bkash","bKash")+row("nagad","Nagad")
+    +'<div class="wl-admin-row"><span>নম্বর যোগ করা: <b>'+(blocked?"🔒 বন্ধ (Blocked)":"✅ চালু")+'</b></span><button class="btn" onclick="adminToggleWalletBlock(\''+esc(uid)+'\')">'+(blocked?"চালু করুন":"বন্ধ করুন")+'</button></div>'
+    +'<div class="notice" style="margin:6px 0 10px">অ্যাডমিন নম্বর লিখতে পারে না, শুধু মুছতে বা ব্লক করতে পারে। মুছলে ইউজার নিজে নতুন নম্বর বসাতে পারবে (ব্লক না থাকলে)।</div><hr style="border-color:var(--line)">';
+}
+window.adminDeleteWallet=async function(uid,p){
+  var x=(wallets[uid]||{})[p]; if(!x||!x.number) return;
+  if(!confirm((p==="nagad"?"Nagad":"bKash")+" নম্বর ("+x.number+") মুছবেন?\nমুছলে ইউজার নিজে নতুন নম্বর যোগ করতে পারবে।")) return;
+  try{
+    var upd={}; upd["wallets/"+uid+"/"+p]=null;
+    var other=(wallets[uid]||{})[p==="bkash"?"nagad":"bkash"];
+    if(!(other&&other.number===x.number)) upd["walletIndex/"+x.number]=null;
+    await db.ref().update(upd);
+    await audit("wallet_delete",uid,p+" "+x.number);
+    toast("নম্বর মোছা হয়েছে");
+    setTimeout(function(){window.viewUser(uid)},250);
+  }catch(e){toast("Failed: "+(e.message||e))}
+};
+window.adminToggleWalletBlock=async function(uid){
+  var cur=!!walletBlocked[uid];
+  try{
+    await db.ref("walletBlocked/"+uid).set(cur?null:true);
+    await audit(cur?"wallet_unblock":"wallet_block",uid,"");
+    toast(cur?"নম্বর যোগ করা চালু হয়েছে":"নম্বর যোগ করা বন্ধ করা হয়েছে");
+    setTimeout(function(){window.viewUser(uid)},350);
+  }catch(e){toast("Failed: "+(e.message||e))}
+};
+window.viewUser=uid=>{const u=users[uid]||{},t=u.bonusTurnover||{},req=Math.max(0,Number(t.required||0)),done=Math.min(req,Math.max(0,Number(t.completed||0))),left=Math.max(0,req-done),phone=String(u.phone||u.phoneNumber||walletPhone(uid)).trim(),phoneHtml=phone?`<a href="tel:${esc(phone)}" style="color:#67a8ff;font-weight:900">📞 ${esc(phone)} — কল করুন</a>`:'Not provided';$("userDetails").innerHTML=`<div class="notice"><b>${esc(u.email||"—")}</b><br>UID: ${esc(uid)}<br>Phone: ${phoneHtml}<br>${walletPanel(uid)}Balance: ${money(u.balance)}<br>Aviator: ${u.wins||0} wins / ${u.games||0} games<br>Boxing King: ${u.boxingKingWins||0} wins / ${u.boxingKingGames||0} games<br><hr style="border-color:var(--line)"><b>Bonus Turnover</b><br>Status: ${req?(left<=0?'Complete':'Pending'):'No active turnover'}<br>Required: ${money(req)}<br>Completed: ${money(done)}<br>Remaining: ${money(left)}<br>Multiplier at claim: ${t.multiplier?esc(t.multiplier)+'×':'—'}</div>`;$("userModal").classList.remove("hidden")};
+function withdrawText(id){
+  var r=withdrawals[id]; if(!r) return "";
+  var u=users[r.uid]||{};
+  var phone=String(u.phone||u.phoneNumber||walletPhone(r.uid)||"").trim();
+  var method=String(r.method||"").toLowerCase()==="nagad"?"Nagad":"bKash";
+  var when=r.timestamp?new Date(Number(r.timestamp)).toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+  var lines=["💸 উইথড্র রিকোয়েস্ট","━━━━━━━━━━━━","👤 ইউজার: "+(r.email||r.uid||"—")];
+  if(phone) lines.push("📱 ফোন: "+phone);
+  lines.push("💰 পরিমাণ: ৳"+Number(r.amount||0).toLocaleString("en-US"));
+  lines.push("🏦 মাধ্যম: "+method);
+  lines.push("🔢 টাকা পাঠাতে হবে: "+(r.accountNo||"—"));
+  lines.push("🕒 সময়: "+when);
+  lines.push("🆔 রিকোয়েস্ট ID: "+id);
+  lines.push("📌 অবস্থা: "+(r.status||"pending"));
+  var res=r.reservation;
+  if(res&&res.depositId){
+    var d=deposits[res.depositId];
+    lines.push("🔗 ম্যাচ হওয়া ডিপোজিট: "+(d?((d.trxId||"—")+" • ৳"+Number(d.amount||0).toLocaleString("en-US")+" • "+(d.email||"")+" ("+(d.status||"pending")+")"):(res.depositId+" (প্রসেস হয়েছে)")));
+  }
+  return lines.join("\n");
+}
+function copyText(t){
+  if(!t) return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){toast("কপি হয়েছে ✅");},function(){fallbackCopy(t);});
+  }else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  var ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("কপি হয়েছে ✅"); }catch(_){ toast("কপি করা যায়নি"); }
+  ta.remove();
+}
+function depositText(id){
+  var r=deposits[id]; if(!r) return "";
+  var u=users[r.uid]||{};
+  var phone=String(u.phone||u.phoneNumber||walletPhone(r.uid)||"").trim();
+  var method=String(r.method||"").toLowerCase()==="nagad"?"Nagad":"bKash";
+  var when=r.timestamp?new Date(Number(r.timestamp)).toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+  var lines=["💰 ডিপোজিট রিকোয়েস্ট","━━━━━━━━━━━━","👤 ইউজার: "+(r.email||r.uid||"—")];
+  if(phone) lines.push("📱 ফোন: "+phone);
+  lines.push("💵 পরিমাণ: ৳"+Number(r.amount||0).toLocaleString("en-US"));
+  lines.push("🏦 মাধ্যম: "+method);
+  lines.push("🔖 TrxID: "+(r.trxId||"—"));
+  if(r.shownNumber){
+    var src=r.numberSource==="withdrawal"?"Withdraw ম্যাচ"+((withdrawals[r.matchedWithdrawalId]||{}).email?" • "+withdrawals[r.matchedWithdrawalId].email:""):"প্যানেলের নম্বর";
+    lines.push("💳 যে নম্বর দেখানো হয়েছিল: "+r.shownNumber+" ("+src+")");
+  }
+  lines.push("🕒 সময়: "+when);
+  lines.push("🆔 রিকোয়েস্ট ID: "+id);
+  lines.push("📌 অবস্থা: "+(r.status||"pending"));
+  return lines.join("\n");
+}
+window.copyDeposit=function(id){ copyText(depositText(id)); };
+window.copyWithdraw=function(id){ copyText(withdrawText(id)); };
+function wdMatchInfo(r){
+  // Which deposit (if any) was matched to this withdrawal. Players never see this - only the admin.
+  var res=r.reservation; if(!res) return "";
+  if(res.depositId){
+    var d=deposits[res.depositId];
+    var line=d?(esc(d.trxId||"—")+" • "+money(d.amount)+" • "+esc(d.email||"")):("deposit "+esc(res.depositId)+" (প্রসেস হয়েছে)");
+    var st=d?String(d.status||"pending"):"";
+    return '<div class="dep-num" style="white-space:normal">🔗 Deposit ম্যাচ: '+line+(st?' <span class="badge '+(st==="approved"?"ok":st==="rejected"?"bad":"warn")+'">'+esc(st)+'</span>':'')+(res.funded?' <span class="badge ok">funded</span>':'')+'</div>';
+  }
+  return '<div class="dep-num" style="white-space:normal">⏳ হোল্ড: একজন ডিপোজিটর এই নম্বর দেখছে</div>';
+}
+function depTrxCell(r){
+  // TrxID + the number the system SHOWED the player to pay (saved with the request).
+  var html="<b>"+esc(r.trxId||"—")+"</b>";
+  var num=String(r.shownNumber||"").trim();
+  if(!num) return html+"<div class=\"dep-num dep-num-none\">💳 নম্বর রেকর্ড নেই (পুরোনো রিকোয়েস্ট)</div>";
+  var shown=esc(num.slice(0,-2))+"<b>"+esc(num.slice(-2))+"</b>";
+  var tag="";
+  if(r.numberSource==="withdrawal"){
+    var w=(typeof withdrawals!=="undefined"&&withdrawals&&withdrawals[r.matchedWithdrawalId])||null;
+    tag="<span class=\"badge warn\">Withdraw ম্যাচ"+(w&&w.email?" • "+esc(w.email):"")+"</span>";
+  }else{
+    var cur=($(r.method==="nagad"?"depositNagadNumberInput":"depositBkashNumberInput")||{}).value;
+    cur=String(cur||"").trim();
+    tag=(cur&&cur!==num)?"<span class=\"badge bad\">পুরোনো প্যানেল নম্বর</span>":"<span class=\"badge\">প্যানেলের নম্বর</span>";
+  }
+  return html+"<div class=\"dep-num\">💳 "+shown+" "+tag+"</div>"+(r.matchConflict?"<div class=\"dep-num\" style=\"white-space:normal\"><span class=\"badge bad\">⚠️ ম্যাচ সংঘর্ষ — নম্বরটি আরেকজনের কাছেও ছিল</span></div>":"");
+}
+function renderRequests(){
+ const dep=Object.entries(deposits).reverse();$("depositsBody").innerHTML=dep.map(([id,r])=>`<tr><td>${esc(r.email||r.uid||"—")}</td><td>${money(r.amount)}</td><td>${esc(r.method)}</td><td>${depTrxCell(r)}</td><td><span class="badge ${r.status==="approved"?"ok":r.status==="rejected"?"bad":"warn"}">${esc(r.status||"pending")}</span></td><td>${(r.status && r.status!=="pending")?"—":`<button class="btn primary" data-request-id="${esc(id)}" onclick="requestAction('deposits','${esc(id)}','approved')">Approve</button> <button class="btn danger" data-request-id="${esc(id)}" onclick="requestAction('deposits','${esc(id)}','rejected')">Reject</button>`}<div style="margin-top:6px;white-space:nowrap"><button class="btn" type="button" onclick="copyDeposit('${esc(id)}')">📋 কপি</button></div></td></tr>`).join("")||`<tr><td colspan="6">No deposit requests.</td></tr>`;
+ const wd=Object.entries(withdrawals).filter(([id,r])=>r&&r.amount!==undefined&&r.amount!==null).reverse();$("withdrawalsBody").innerHTML=wd.map(([id,r])=>`<tr><td>${esc(r.email||r.uid||"—")}</td><td>${money(r.amount)}</td><td>${esc(r.method)}</td><td>${esc(r.accountNo||"—")}</td><td><span class="badge ${r.status==="approved"?"ok":r.status==="rejected"?"bad":"warn"}">${esc(r.status||"pending")}</span>${wdMatchInfo(r)}</td><td>${(r.status && r.status!=="pending")?"—":`<button class="btn primary" data-request-id="${esc(id)}" onclick="requestAction('withdrawals','${esc(id)}','approved')">Approve</button> <button class="btn danger" data-request-id="${esc(id)}" onclick="requestAction('withdrawals','${esc(id)}','rejected')">Reject</button>`}<div style="margin-top:6px;white-space:nowrap"><button class="btn" type="button" onclick="copyWithdraw('${esc(id)}')">📋 কপি</button></div></td></tr>`).join("")||`<tr><td colspan="6">No withdrawal requests.</td></tr>`;
+}
+window.requestAction=async(type,id,status)=>{
+  if(status!=="approved" && status!=="rejected"){toast("Invalid request action");return}
+  if(type==="withdrawals" && status==="rejected" && !confirm("এই উইথড্র Reject করলে ইউজারের কাটা টাকা তার ব্যালেন্সে ফেরত যাবে। Reject করবেন?")) return;
+  const path=`adminRequests/${type}/${id}`;
+  const actionButtons=document.querySelectorAll(`button[data-request-id="${CSS.escape(id)}"]`);
+  actionButtons.forEach(b=>b.disabled=true);
+
+  try{
+    // Read the current request once. We intentionally do NOT change the
+    // request to "processing" first; that intermediate write can be rejected
+    // by Firebase validation/rules and can leave the request stuck.
+    const snap=await db.ref(path).once("value");
+    const processed=snap.val();
+    if(!processed){
+      toast("Request already removed or missing");
+      await loadAll();
+      return;
+    }
+    if(processed.status && processed.status!=="pending"){
+      toast("Request already processed");
+      await loadAll();
+      return;
     }
 
-    function renderWithdrawals() {
-      const box = document.getElementById("wit-req-list");
-      const pending = Object.entries(latestWithdrawals || {}).filter(([, w]) => w && w.status === "pending");
-      document.getElementById("st-wit").textContent = String(pending.length);
-      updatePendingBadge();
-      if (!pending.length) {
-        box.innerHTML = "<div style='color:#94a3b8'>কোনো pending withdrawal নেই।</div>";
-        return;
+    // Deposit approval: credit balance first, split 80% to gamePool & 20% to companyProfit, then remove request.
+    if(status==="approved" && type==="deposits"){
+      const uid=String(processed.uid||"");
+      const amount=Number(processed.amount);
+      if(!uid || !Number.isFinite(amount) || amount<=0){
+        throw new Error("Invalid deposit request");
       }
-      box.innerHTML = pending.map(([id, w]) => {
-        return "<div class='req-item'>" +
-          "<div><b>User:</b> " + esc(w.email || w.uid) + " | <b>Amount:</b> ৳" + fmt2(w.amount) + " (" + esc((w.method || "").toUpperCase()) + ")</div>" +
-          "<div><b>Account:</b> " + esc(w.accountNo || "-") + "</div>" +
-          "<div class='row' style='margin-top:8px;margin-bottom:0'>" +
-            "<button type='button' class='btn btn-ok' onclick='approveWithdrawal("" + esc(id) + "")'>✓ Approve</button>" +
-            "<button type='button' class='btn btn-bad' onclick='rejectWithdrawal("" + esc(id) + "")'>✕ Reject &amp; Refund</button>" +
-          "</div></div>";
-      }).join("");
+
+      const approvedAt=Date.now();
+      let depMult=1;
+      try{
+        const dm=(await db.ref("config/depositTurnoverMultiplier").once("value")).val();
+        if(dm!==null && dm!==undefined && Number.isFinite(Number(dm)) && Number(dm)>=0) depMult=Number(dm);
+      }catch(_){ depMult=1; }
+      const balanceResult=await db.ref(`users/${uid}`).transaction(u=>{
+        const user=Object.assign({},u||{});
+        const currentBalance=Number(user.balance||0);
+        if(!Number.isFinite(currentBalance)){ return; }
+        user.balance=currentBalance+amount;
+        if(depMult>0){
+          const t=user.bonusTurnover||{};
+          const oldRequired=Math.max(0,Number(t.required||0));
+          const oldCompleted=Math.min(oldRequired,Math.max(0,Number(t.completed||0)));
+          const required=Number((oldRequired+amount*depMult).toFixed(2));
+          const completed=Math.min(required,oldCompleted);
+          user.bonusTurnover=Object.assign({},t,{required:required,completed:completed,remaining:Number(Math.max(0,required-completed).toFixed(2)),status:completed>=required?"complete":"pending",depositMultiplier:depMult,updatedAt:approvedAt});
+        }
+        return user;
+      });
+      if(!balanceResult.committed){
+        throw new Error("Balance/turnover update was not committed");
+      }
+
+      // 80/20 Shared Prize Pool Split: 20% Company Profit, 80% Shared User Prize Pool
+      const companyShare = Number((amount * 0.20).toFixed(2));
+      const poolShare = Number((amount - companyShare).toFixed(2));
+      await db.ref("gamePool").transaction(pool => {
+        const p = Object.assign({ availableBalance: 0, companyProfit: 0, totalDeposited: 0 }, pool || {});
+        p.availableBalance = Number((Number(p.availableBalance || 0) + poolShare).toFixed(2));
+        p.companyProfit = Number((Number(p.companyProfit || 0) + companyShare).toFixed(2));
+        p.totalDeposited = Number((Number(p.totalDeposited || 0) + amount).toFixed(2));
+        p.updatedAt = approvedAt;
+        return p;
+      });
+
+      await db.ref(path+"/balanceCredited").set(true);
     }
 
-    function updatePendingBadge() {
-      const dCount = Object.values(latestDeposits || {}).filter(d => d && d.status === "pending").length;
-      const wCount = Object.values(latestWithdrawals || {}).filter(w => w && w.status === "pending").length;
-      document.getElementById("pending-req-badge").textContent = String(dCount + wCount);
-    }
-
-    window.approveDeposit = async function(reqId) {
-      const reqRef = db.ref("adminRequests/deposits/" + reqId);
-      const snap = await reqRef.once("value");
-      const req = snap.val();
-      if (!req || req.status !== "pending") return;
-      const amt = Number(req.amount || 0);
-      if (!(amt > 0) || !req.uid) return;
-
-      await reqRef.update({ status: "approved", approvedAt: Date.now() });
-
-      await db.ref("users/" + req.uid + "/balance").transaction(cur => {
-        return Number((Number(cur || 0) + amt).toFixed(2));
-      });
-
-      const addPool = Number((amt * 0.80).toFixed(2));
-      const addProfit = Number((amt * 0.20).toFixed(2));
-
-      await db.ref("gamePool/availableBalance").transaction(cur => {
-        return Number((Math.max(0, Number(cur || 0)) + addPool).toFixed(2));
-      });
-      await db.ref("gamePool/companyProfit").transaction(cur => {
-        return Number((Math.max(0, Number(cur || 0)) + addProfit).toFixed(2));
-      });
-    };
-
-    window.rejectDeposit = async function(reqId) {
-      const reqRef = db.ref("adminRequests/deposits/" + reqId);
-      const snap = await reqRef.once("value");
-      const req = snap.val();
-      if (!req || req.status !== "pending") return;
-      await reqRef.update({ status: "rejected", rejectedAt: Date.now() });
-    };
-
-    window.approveWithdrawal = async function(reqId) {
-      const reqRef = db.ref("adminRequests/withdrawals/" + reqId);
-      const snap = await reqRef.once("value");
-      const req = snap.val();
-      if (!req || req.status !== "pending") return;
-      await reqRef.update({ status: "approved", approvedAt: Date.now() });
-      if (req.reservation && req.reservation.depositId) {
-        await reqRef.child("reservation").remove().catch(() => {});
-      }
-    };
-
-    window.rejectWithdrawal = async function(reqId) {
-      const reqRef = db.ref("adminRequests/withdrawals/" + reqId);
-      const snap = await reqRef.once("value");
-      const req = snap.val();
-      if (!req || req.status !== "pending") return;
-      const amt = Number(req.amount || 0);
-      if (req.uid && amt > 0) {
-        await db.ref("users/" + req.uid).transaction(u => {
-          if (!u) return u;
-          const refunds = u.withdrawRefunds || {};
-          if (refunds[reqId]) return u;
-          u.balance = Number((Number(u.balance || 0) + amt).toFixed(2));
-          u.withdrawRefunds = Object.assign({}, refunds, { [reqId]: { amount: amt, at: Date.now(), reason: "admin_rejected" } });
-          return u;
+    // Withdrawal approvals must respect the same turnover rule as the user page.
+    // If balance is below ৳1, the agreed policy completes any outstanding bonus turnover.
+    if(status==="approved" && type==="withdrawals"){
+      const uid=String(processed.uid||"");
+      if(!uid) throw new Error("Withdrawal request has no user UID");
+      let offset=0;
+      try{ const os=await db.ref('.info/serverTimeOffset').once('value'); offset=Number(os.val()||0); if(!Number.isFinite(offset))offset=0; }catch(_){offset=0;}
+      const now=Date.now()+offset;
+      const userRef=db.ref(`users/${uid}`);
+      const userSnap=await userRef.once("value");
+      let user=userSnap.val()||{};
+      if(Number(user.balance||0)<1){
+        const normalized=await userRef.transaction(u=>{
+          if(!u)return;
+          let changed=false;
+          const t=u.bonusTurnover||{};
+          const required=Math.max(0,Number(t.required||0));
+          const completed=Math.min(required,Math.max(0,Number(t.completed||0)));
+          if(required>completed){
+            u.bonusTurnover=Object.assign({},t,{completed:required,remaining:0,status:"complete",completedByLowBalance:true,updatedAt:now});
+            changed=true;
+          }
+          return changed ? u : undefined;
         });
+        user=(normalized&&normalized.snapshot&&normalized.snapshot.val())||user;
       }
-      await reqRef.update({ status: "rejected", rejectedAt: Date.now(), refunded: true });
-      if (req.reservation && req.reservation.depositId) {
-        await reqRef.child("reservation").remove().catch(() => {});
+      const turnover=user.bonusTurnover||{};
+      const required=Math.max(0,Number(turnover.required||0));
+      const completed=Math.min(required,Math.max(0,Number(turnover.completed||0)));
+      if(turnover.status==="pending" && required-completed>0){
+        throw new Error("Turnover (bonus + deposit) is still pending: ৳"+(required-completed).toFixed(2)+" remaining. Withdrawal approval blocked.");
       }
-    };
-
-    document.getElementById("pool-set-btn").addEventListener("click", async () => {
-      const val = Number(document.getElementById("pool-set-input").value);
-      if (!Number.isFinite(val) || val < 0) return;
-      await db.ref("gamePool/availableBalance").set(Number(val.toFixed(2)));
-      document.getElementById("pool-msg").textContent = "Shared Prize Pool সেট হয়েছে: ৳" + fmt2(val);
-    });
-
-    document.getElementById("pool-reset-btn").addEventListener("click", async () => {
-      await db.ref("gamePool/availableBalance").set(0);
-      document.getElementById("pool-msg").textContent = "Shared Prize Pool রিসেট হয়ে ৳0.00 হয়েছে।";
-    });
-
-    document.getElementById("profit-set-btn").addEventListener("click", async () => {
-      const val = Number(document.getElementById("profit-set-input").value);
-      if (!Number.isFinite(val) || val < 0) return;
-      await db.ref("gamePool/companyProfit").set(Number(val.toFixed(2)));
-      document.getElementById("pool-msg").textContent = "Company Profit সেট হয়েছে: ৳" + fmt2(val);
-    });
-
-    document.getElementById("profit-reset-btn").addEventListener("click", async () => {
-      await db.ref("gamePool/companyProfit").set(0);
-      document.getElementById("pool-msg").textContent = "Company Profit রিসেট হয়ে ৳0.00 হয়েছে।";
-    });
-
-    document.getElementById("save-basic-cfg-btn").addEventListener("click", async () => {
-      const ann = document.getElementById("cfg-announce").value.trim();
-      const bk = document.getElementById("cfg-bkash").value.trim();
-      const ng = document.getElementById("cfg-nagad").value.trim();
-      await db.ref("adminSettings").update({
-        announcement: ann,
-        paymentNumberBkash: bk,
-        paymentNumberNagad: ng
-      });
-      document.getElementById("basic-cfg-msg").textContent = "Announcement ও Payment Numbers সেভ হয়েছে!";
-    });
-
-    document.getElementById("save-game-cfg-btn").addEventListener("click", async () => {
-      const bkRtp = Number(document.getElementById("cfg-bk-rtp").value) || 1.0;
-      const fkRtp = Number(document.getElementById("cfg-fk-rtp").value) || 1.0;
-      const cgRtp = Number(document.getElementById("cfg-cg-rtp").value) || 1.0;
-      const avMax = Number(document.getElementById("cfg-av-max").value) || 1000;
-      await db.ref("config/boxingKing").update({ rtpFactor: bkRtp });
-      await db.ref("config/flagKing").update({ rtpFactor: fkRtp });
-      await db.ref("config/colorGems").update({ rtpFactor: cgRtp });
-      await db.ref("config/aviator").update({ maxMultiplier: Math.min(1000, Math.max(1.01, avMax)) });
-      document.getElementById("game-cfg-msg").textContent = "Game Config সেভ হয়েছে!";
-    });
-
-    function startWatchers() {
-      db.ref("users").on("value", snap => {
-        const users = snap.val() || {};
-        const arr = Object.values(users);
-        document.getElementById("st-users").textContent = String(arr.length);
-        const totalBal = arr.reduce((sum, u) => sum + Number(u && u.balance || 0), 0);
-        document.getElementById("st-bal").textContent = fmt2(totalBal);
-      });
-
-      db.ref("gamePool").on("value", snap => {
-        const gp = snap.val() || {};
-        document.getElementById("st-pool").textContent = "৳" + fmt2(gp.availableBalance || 0);
-        document.getElementById("st-profit").textContent = "৳" + fmt2(gp.companyProfit || 0);
-      });
-
-      db.ref("adminRequests/deposits").on("value", snap => {
-        latestDeposits = snap.val() || {};
-        renderDeposits();
-      });
-
-      db.ref("adminRequests/withdrawals").on("value", snap => {
-        latestWithdrawals = snap.val() || {};
-        renderWithdrawals();
-      });
-
-      db.ref("adminSettings").once("value", snap => {
-        const s = snap.val() || {};
-        if (s.announcement) document.getElementById("cfg-announce").value = s.announcement;
-        if (s.paymentNumberBkash) document.getElementById("cfg-bkash").value = s.paymentNumberBkash;
-        if (s.paymentNumberNagad) document.getElementById("cfg-nagad").value = s.paymentNumberNagad;
-      });
     }
 
-    auth.onAuthStateChanged(user => {
-      if (user) {
-        document.getElementById("admin-login-box").classList.add("hidden");
-        document.getElementById("admin-app").classList.remove("hidden");
-        document.getElementById("adm-user-email").textContent = user.email || "";
-        startWatchers();
-      } else {
-        document.getElementById("admin-app").classList.add("hidden");
-        document.getElementById("admin-login-box").classList.remove("hidden");
+    // Withdrawal rejection: the amount was already debited from the user's balance when the
+    // request was created, so give it back. Done in ONE atomic user transaction with a
+    // per-request marker (users/{uid}/withdrawRefunds/{id}) so it can never be refunded twice,
+    // even if the admin retries after a failed removal or two admins click at once.
+    let refundedAmount=0;
+    if(status==="rejected" && type==="withdrawals"){
+      const uid=String(processed.uid||"");
+      const amount=Number(processed.amount);
+      if(!uid || !Number.isFinite(amount) || amount<=0) throw new Error("Invalid withdrawal request: cannot refund");
+      const userExists=(await db.ref(`users/${uid}`).once("value")).exists();
+      if(!userExists) throw new Error("User account not found: refund not possible");
+      let alreadyRefunded=false;
+      const refundResult=await db.ref(`users/${uid}`).transaction(u=>{
+        alreadyRefunded=false;
+        const user=Object.assign({},u||{});
+        const done=Object.assign({},user.withdrawRefunds||{});
+        if(done[id]){ alreadyRefunded=true; return; }
+        const bal=Number(user.balance||0);
+        if(!Number.isFinite(bal)) return;
+        user.balance=Number((bal+amount).toFixed(2));
+        done[id]={amount:amount,at:Date.now()};
+        user.withdrawRefunds=done;
+        return user;
+      });
+      if(alreadyRefunded){
+        refundedAmount=amount; // refunded earlier; just finish removing the request
+      }else if(refundResult.committed){
+        refundedAmount=amount;
+      }else{
+        throw new Error("Refund was not committed. Request left in queue.");
       }
+    }
+
+    // Matched deposit (the depositor was shown a withdrawer's number): keep that withdrawal's hold in step with the decision.
+    if(type==="deposits" && processed.matchedWithdrawalId){
+      try{
+        const resRef=db.ref(`adminRequests/withdrawals/${processed.matchedWithdrawalId}/reservation`);
+        if(status==="rejected"){
+          // fake / wrong TrxID: free the withdrawal so another depositor can be matched to it
+          await resRef.transaction(cur=>cur===null?null:(cur.depositId===id?null:undefined));
+        }else if(status==="approved"){
+          await resRef.transaction(cur=>cur===null?null:Object.assign({},cur,{funded:true,fundedAt:Date.now()}));
+        }
+      }catch(matchError){ console.warn("Match hold update failed:",matchError); }
+    }
+
+    // IMPORTANT: remove the actual request node directly.
+    // This is the operation that makes it disappear from the admin queue.
+    await db.ref(path).remove();
+
+    // Verify removal from Firebase. Retry once for transient client/network issues.
+    let verify=await db.ref(path).once("value");
+    if(verify.exists()){
+      await db.ref(path).remove();
+      verify=await db.ref(path).once("value");
+    }
+    if(verify.exists()){
+      throw new Error("Firebase request node was not removed. Check Firebase Database write rules.");
+    }
+
+    // Sync the final decision into the user's own 7-day Deposit/Withdraw record
+    // (users/{uid}/txRecords/{id}). Best effort: never blocks or fails the approval.
+    try{
+      const recUid=String(processed.uid||"");
+      if(recUid){
+        const recRef=db.ref(`users/${recUid}/txRecords/${id}`);
+        const recSnap=await recRef.once("value");
+        if(recSnap.exists()){
+          const recUpdate={status:status,processedAt:Date.now()};
+          if(refundedAmount>0) recUpdate.refunded=true;
+          await recRef.update(recUpdate);
+        }
+      }
+    }catch(recordError){
+      console.warn("User record status sync failed:",recordError);
+    }
+
+    try{
+      await audit(`${type}_${status}`,id,JSON.stringify({
+        uid:processed.uid||null,
+        amount:Number(processed.amount||0),
+        method:processed.method||null,
+        refunded:refundedAmount||0
+      }));
+    }catch(auditError){
+      console.warn("Audit log failed after request removal:",auditError);
+    }
+
+    await loadAll();
+    toast(status==="approved"?"Approved and removed":(refundedAmount>0?"Rejected, ৳"+refundedAmount+" refunded to user, request removed":"Rejected and removed"));
+  }catch(e){
+    console.error("requestAction failed",{type,id,status,error:e});
+    const msg=e?.message||String(e);
+    if(/permission_denied|permission denied|PERMISSION_DENIED/i.test(msg)){
+      toast("Firebase Permission Denied — Database Rules/ Admin access check করুন");
+    }else{
+      toast("Request update failed: "+msg);
+    }
+    await loadAll().catch(()=>{});
+  }finally{
+    actionButtons.forEach(b=>b.disabled=false);
+  }
+};
+
+// Bonus turnover multiplier shared with the user app (config/bonusTurnoverMultiplier).
+$("saveBonusTurnoverBtn").onclick=async()=>{
+  const input=$("bonusTurnoverMultiplierInput"),btn=$("saveBonusTurnoverBtn"),status=$("bonusTurnoverStatus");
+  const n=Number(input.value);
+  if(!Number.isFinite(n)||n<1||n>100||!Number.isInteger(n)){status.textContent="১ থেকে ১০০-এর মধ্যে পূর্ণ সংখ্যা দিন।";status.style.color="#ff9aa4";return;}
+  btn.disabled=true;status.textContent="Saving…";
+  try{
+    await db.ref("config/bonusTurnoverMultiplier").set(n);
+    bonusTurnoverMultiplier=n;
+    $("bonusTurnoverCurrent").value=n+"×";
+    await audit("update_bonus_turnover_multiplier","config/bonusTurnoverMultiplier",JSON.stringify({multiplier:n}));
+    status.textContent="✅ Saved — নতুন bonus claim-এ প্রযোজ্য হবে।";status.style.color="var(--accent)";
+    toast("Bonus turnover multiplier saved");
+  }catch(e){status.textContent="❌ Save failed: "+(e.message||e);status.style.color="#ff9aa4";}
+  finally{btn.disabled=false;}
+};
+
+// ===== Deposit turnover multiplier (config/depositTurnoverMultiplier) =====
+$("saveDepositTurnoverBtn").onclick=async()=>{
+  const input=$("depositTurnoverMultiplierInput"),btn=$("saveDepositTurnoverBtn"),status=$("depositTurnoverStatus");
+  const n=Number(input.value);
+  if(!Number.isFinite(n)||n<0||n>100||Math.round(n*2)!==n*2){status.textContent="০ থেকে ১০০-এর মধ্যে দিন (০, ০.৫, ১, ২ ...)।";status.style.color="#ff9aa4";return;}
+  btn.disabled=true;status.textContent="Saving…";status.style.color="var(--muted)";
+  try{
+    await db.ref("config/depositTurnoverMultiplier").set(n);
+    await audit("update_deposit_turnover_multiplier","config/depositTurnoverMultiplier",JSON.stringify({multiplier:n}));
+    status.textContent="✅ Saved — পরের ডিপোজিট Approve থেকে প্রযোজ্য।";status.style.color="var(--accent)";
+    toast("Deposit turnover multiplier saved");
+  }catch(e){status.textContent="❌ Save failed: "+(e.message||e);status.style.color="#ff9aa4";}
+  finally{btn.disabled=false;}
+};
+function renderDepositTurnover(v){
+  var n=(v===null||v===undefined||!Number.isFinite(Number(v))||Number(v)<0)?1:Number(v);
+  if(document.activeElement!==$("depositTurnoverMultiplierInput")) $("depositTurnoverMultiplierInput").value=String(n);
+  $("depositTurnoverCurrent").value=n>0?(n+"×"):"বন্ধ (0)";
+}
+
+// ===== Registration bonus control (config/registrationBonus) =====
+var regBonus={};
+function regBonusValues(){
+  var c=regBonus||{};
+  var amount=Number.isFinite(Number(c.amount))&&c.amount!==undefined&&c.amount!==null?Number(c.amount):60;
+  var hours=Number.isFinite(Number(c.hours))&&Number(c.hours)>0?Number(c.hours):24;
+  return {enabled:c.enabled!==false,amount:amount,hours:hours,saved:!!(regBonus&&Object.keys(regBonus).length)};
+}
+function renderRegBonus(){
+  if(!$("regBonusState"))return;
+  var v=regBonusValues();
+  if(document.activeElement!==$("regBonusAmount")) $("regBonusAmount").value=String(v.amount);
+  if(document.activeElement!==$("regBonusHours")) $("regBonusHours").value=String(v.hours);
+  $("regBonusState").innerHTML=v.enabled?("🟢 চালু — নতুন সদস্য <b>৳"+esc(v.amount)+"</b> পাবে (claim সময়: "+esc(v.hours)+" ঘণ্টা)"+(v.saved?"":" <small style='color:var(--muted)'>(ডিফল্ট, এখনো সেভ করা হয়নি)</small>")):"🔴 বন্ধ — নতুন রেজিস্ট্রেশনে এখন বোনাস দেওয়া হচ্ছে না";
+  $("regBonusToggleBtn").textContent=v.enabled?"⏸ বোনাস বন্ধ করুন":"▶ বোনাস চালু করুন";
+  $("regBonusToggleBtn").className="btn "+(v.enabled?"danger":"primary");
+}
+async function saveRegBonus(enabled,label){
+  var a=Number($("regBonusAmount").value),h=Number($("regBonusHours").value),msg=$("regBonusMsg");
+  if(!Number.isInteger(a)||a<1||a>100000){msg.textContent="১ থেকে ১,০০,০০০-এর মধ্যে পূর্ণ সংখ্যা দিন।";msg.style.color="#ff9aa4";return false;}
+  if(!Number.isInteger(h)||h<1||h>720){msg.textContent="Claim সময় ১ থেকে ৭২০ ঘণ্টার মধ্যে দিন।";msg.style.color="#ff9aa4";return false;}
+  msg.textContent="Saving…";msg.style.color="var(--muted)";
+  try{
+    await db.ref("config/registrationBonus").set({enabled:enabled,amount:a,hours:h,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+    await audit("registration_bonus",label,JSON.stringify({enabled:enabled,amount:a,hours:h}));
+    msg.textContent="✅ Saved";msg.style.color="var(--accent)";toast("Registration bonus: "+label);
+    return true;
+  }catch(e){msg.textContent="❌ Save failed: "+(e.message||e);msg.style.color="#ff9aa4";return false;}
+}
+$("regBonusSaveBtn").onclick=function(){saveRegBonus(regBonusValues().enabled,"amount saved");};
+$("regBonusToggleBtn").onclick=function(){
+  var v=regBonusValues();
+  if(!confirm(v.enabled?"Registration bonus বন্ধ করবেন? নতুন কেউ রেজিস্ট্রেশন করলে আর বোনাস পাবে না।":"Registration bonus চালু করবেন? নতুন সদস্যরা ৳"+v.amount+" পাবে।"))return;
+  saveRegBonus(!v.enabled,v.enabled?"turned OFF":"turned ON");
+};
+
+function renderConfig(){
+  $("bonusTurnoverMultiplierInput").value=String(bonusTurnoverMultiplier);
+  $("bonusTurnoverCurrent").value=String(bonusTurnoverMultiplier)+"×";
+  const c=boxingConfig||{};
+  $("bkEnabled").checked=c.enabled!==false;
+  const bets=Array.isArray(c.betOptions)?c.betOptions:(typeof c.betOptions==="string"?c.betOptions.split(",").map(Number).filter(Number.isFinite):[1,2,3,5,10]);
+  $("bkBetOptions").value=bets.join(", ");
+  const cg=colorGemsConfig||{};
+  $("cgScatterEnabled").value=cg.scatterEnabled===false?"false":"true";
+  $("cgScatterChance").value=cg.scatterChancePct!=null?String(cg.scatterChancePct):"0.7";
+  $("cgScatterFreeSpins").value=cg.scatterFreeSpins!=null?String(cg.scatterFreeSpins):"10";
+  $("cgScatterRetrigger").value=cg.scatterRetrigger!=null?String(cg.scatterRetrigger):"5";
+  $("cgScatterWinMult").value=cg.scatterWinMult!=null?String(cg.scatterWinMult):"3";
+  $("cgScatterMaxSpins").value=cg.scatterMaxSpins!=null?String(cg.scatterMaxSpins):"30";
+  $("cgScatterMaxWinX").value=cg.scatterMaxWinX!=null?String(cg.scatterMaxWinX):"50";
+  const av=aviatorConfig||{};
+  $("avMaxMultiplier").value=av.maxMultiplier!=null && av.maxMultiplier!=="" ? String(av.maxMultiplier) : "";
+  $("avConfigMsg").textContent=av.maxMultiplier!=null && av.maxMultiplier!=="" ? ("সর্বোচ্চ সীমা: "+Number(av.maxMultiplier).toFixed(2)+"x — এর নিচে র‍্যান্ডম ক্র্যাশ") : "র‍্যান্ডম মোড চালু — ডিফল্ট সর্বোচ্চ সীমা 38.94x";
+}
+
+$("saveConfig").onclick=async()=>{
+  const bets=$("bkBetOptions").value.split(",").map(x=>Number(x.trim())).filter(x=>Number.isFinite(x)&&x>0);
+  if(!bets.length){toast("কমপক্ষে একটি valid bet option দিন");return}
+  const out={enabled:$("bkEnabled").checked,betOptions:bets};
+  try{
+    await db.ref("config/boxingKing").update(out);
+    boxingConfig=Object.assign({},boxingConfig,out);
+    await audit("update_boxing_config","config/boxingKing",JSON.stringify(out));
+    $("configMsg").textContent="Saved successfully";
+    toast("Boxing King settings saved");
+  }catch(e){$("configMsg").textContent="Save failed: "+e.message;toast(e.message)}
+};
+
+$("saveAvConfig").onclick=async()=>{
+  const raw=$("avMaxMultiplier").value.trim();
+  const out={};
+  if(raw!==""){
+    const cap=Number(raw);
+    if(!Number.isFinite(cap)||cap<1.01||cap>38.94){
+      $("avConfigMsg").textContent="1.01 থেকে 38.94-এর মধ্যে একটি মান দিন, অথবা খালি রাখুন।";
+      return;
+    }
+    out.maxMultiplier=Number(cap.toFixed(2));
+  } else {
+    out.maxMultiplier=null;
+  }
+  try{
+    await db.ref("config/aviator").update(out);
+    aviatorConfig=Object.assign({},aviatorConfig,out);
+    await audit("update_aviator_random_config","config/aviator",JSON.stringify(out));
+    $("avConfigMsg").textContent=raw===""?"র‍্যান্ডম মোড: ডিফল্ট সীমা 38.94x":"সর্বোচ্চ সীমা সেভ হয়েছে: "+Number(raw).toFixed(2)+"x";
+    toast("Aviator settings saved");
+  }catch(e){
+    $("avConfigMsg").textContent="Save failed: "+(e.message||e);
+    toast(e.message||String(e));
+  }
+};
+
+
+
+$("saveCgConfig").onclick=async()=>{
+  const num=(id,min,max,label)=>{const v=Number($(id).value);if(!Number.isFinite(v)||v<min||v>max){toast(label+" অবশ্যই "+min+" থেকে "+max+"-এর মধ্যে হতে হবে");return null}return v};
+  const scatterChancePct=num("cgScatterChance",0,10,"Scatter সম্ভাবনা");if(scatterChancePct===null)return;
+  const scatterFreeSpins=num("cgScatterFreeSpins",1,50,"Free Spin সংখ্যা");if(scatterFreeSpins===null)return;
+  const scatterRetrigger=num("cgScatterRetrigger",0,20,"অতিরিক্ত Free Spin");if(scatterRetrigger===null)return;
+  const scatterWinMult=num("cgScatterWinMult",1,5,"জয়ের গুণক");if(scatterWinMult===null)return;
+  const scatterMaxSpins=num("cgScatterMaxSpins",1,100,"সর্বোচ্চ Free Spin");if(scatterMaxSpins===null)return;
+  const scatterMaxWinX=num("cgScatterMaxWinX",1,500,"সর্বোচ্চ জয়");if(scatterMaxWinX===null)return;
+  const out={scatterEnabled:$("cgScatterEnabled").value!=="false",scatterChancePct,scatterFreeSpins:Math.round(scatterFreeSpins),scatterRetrigger:Math.round(scatterRetrigger),scatterWinMult,scatterMaxSpins:Math.round(scatterMaxSpins),scatterMaxWinX};
+  try{
+    await db.ref("config/colorGems").update(out);
+    colorGemsConfig=Object.assign({},colorGemsConfig,out);
+    await audit("update_color_gems_config","config/colorGems",JSON.stringify(out));
+    $("cgConfigMsg").textContent="Saved successfully";
+    toast("Color Gems settings saved");
+  }catch(e){$("cgConfigMsg").textContent="Save failed: "+e.message;toast(e.message)}
+};
+
+// ===== Private Help Center =====
+(function(){
+  const CHAT_TTL=60*60*1000;
+  let selectedUid=null, chatData={};
+  const list=$("supportUserList"), msgs=$("supportMessages"), title=$("supportSelectedUser"), input=$("supportReply"), send=$("supportSend"), status=$("supportStatus");
+  function esc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
+  function expiryOf(m){const ts=Number(m?.timestamp||0),ex=Number(m?.expiresAt||0);return ex>0?ex:(ts>0?ts+CHAT_TTL:0);}
+  async function cleanupAllExpired(){
+    const rootSnap=await db.ref('supportChats').once('value');
+    const root=rootSnap.val()||{}, now=Date.now(), updates={};
+    Object.entries(root).forEach(([uid,chat])=>Object.entries(chat?.messages||{}).forEach(([id,m])=>{if(expiryOf(m)>0&&expiryOf(m)<=now) updates['supportChats/'+uid+'/messages/'+id]=null;}));
+    if(Object.keys(updates).length) await db.ref().update(updates);
+  }
+  function renderUsers(){
+    const now=Date.now();
+    const uids=Object.keys(chatData).filter(uid=>Object.values(chatData[uid]?.messages||{}).some(m=>expiryOf(m)>now)).sort((a,b)=>String(users[a]?.email||a).localeCompare(String(users[b]?.email||b)));
+    list.innerHTML=uids.length?uids.map(uid=>`<button type="button" data-support-uid="${esc(uid)}" style="display:block;width:100%;text-align:left;padding:9px;margin-bottom:6px;border:1px solid var(--line);border-radius:9px;background:${uid===selectedUid?'var(--panel2)':'transparent'};color:var(--text);">${esc(users[uid]?.email||uid)}</button>`).join(''):'<div style="opacity:.65;padding:10px;font-size:12px;">No active conversations.</div>';
+    list.querySelectorAll('[data-support-uid]').forEach(b=>b.onclick=()=>selectUser(b.dataset.supportUid));
+  }
+  function renderMessages(){
+    if(!selectedUid){msgs.innerHTML='';return;}
+    const data=(chatData[selectedUid]||{}).messages||{}, now=Date.now();
+    const rows=Object.values(data).filter(m=>expiryOf(m)>now).sort((a,b)=>Number(a.timestamp||0)-Number(b.timestamp||0));
+    msgs.innerHTML=rows.length?rows.map(m=>`<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:${m.senderType==='admin'?'rgba(84,224,167,.14)':'rgba(255,255,255,.06)'};"><div style="white-space:pre-wrap;overflow-wrap:anywhere;">${esc(m.text)}</div><small style="opacity:.55;">${m.senderType==='admin'?'Admin':'User'}</small></div>`).join(''):'<div style="opacity:.6;font-size:12px;">No active messages. Messages automatically clear after 1 hour.</div>';
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+  function selectUser(uid){selectedUid=uid;title.textContent=users[uid]?.email||uid;renderUsers();renderMessages();status.textContent='';input.focus();}
+  db.ref('supportChats').on('value',snap=>{chatData=snap.val()||{};renderUsers();if(selectedUid)renderMessages();});
+  cleanupAllExpired().catch(()=>{});
+  setInterval(()=>cleanupAllExpired().catch(()=>{}),30000);
+  send.onclick=async()=>{
+    if(!selectedUid)return; const text=input.value.trim(); if(!text)return;
+    send.disabled=true;
+    try{
+      const now=Date.now();
+      await db.ref('supportChats/'+selectedUid+'/messages').push({text:text.slice(0,500),senderUid:auth.currentUser.uid,senderType:'admin',timestamp:now,expiresAt:now+CHAT_TTL});
+      input.value='';status.textContent='';
+    }catch(e){status.textContent='Reply failed: '+(e.message||e)}finally{send.disabled=false;input.focus()}
+  };
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send.click()}});
+})();
+
+async function loadAnnouncement(){const s=await db.ref("adminSettings/announcement").once("value");$("announcementText").value=s.val()||""}$("saveAnnouncement").onclick=async()=>{await db.ref("adminSettings/announcement").set($("announcementText").value);await audit("update_announcement","adminSettings/announcement",$("announcementText").value);toast("Announcement published")};$("clearAnnouncement").onclick=async()=>{await db.ref("adminSettings/announcement").set("");$("announcementText").value="";await audit("clear_announcement","adminSettings/announcement","");toast("Announcement cleared")};
+function renderAudit(data){const rows=Object.values(data).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));$("auditBody").innerHTML=rows.map(x=>`<tr><td>${x.timestamp?new Date(x.timestamp).toLocaleString():"—"}</td><td>${esc(x.adminEmail||x.adminUid)}</td><td>${esc(x.action)}</td><td>${esc(x.target)}</td><td>${esc(x.details)}</td></tr>`).join("")||`<tr><td colspan="5">No audit entries.</td></tr>`}
+
+
+let requestListenersStarted=false;
+function startRequestListeners(){
+  if(requestListenersStarted) return;
+  requestListenersStarted=true;
+  db.ref("adminRequests/deposits").on("value",snap=>{
+    deposits=snap.val()||{};
+    if(typeof render === "function") render();
+  });
+  db.ref("config/registrationBonus").on("value",snap=>{ regBonus=snap.val()||{}; renderRegBonus(); });
+  db.ref("config/depositTurnoverMultiplier").on("value",snap=>{ renderDepositTurnover(snap.val()); });
+  db.ref("wallets").on("value",snap=>{ wallets=snap.val()||{}; if(typeof render==="function") render(); });
+  db.ref("walletBlocked").on("value",snap=>{ walletBlocked=snap.val()||{}; });
+  db.ref("adminRequests/withdrawals").on("value",snap=>{
+    withdrawals=snap.val()||{};
+    if(typeof render === "function") render();
+  });
+  db.ref("gamePool").on("value",snap=>{
+    const p=snap.val()||{};
+    if($("sPoolBalance")) $("sPoolBalance").textContent="৳"+money(p.availableBalance||0);
+    if($("sCompanyProfit")) $("sCompanyProfit").textContent="৳"+money(p.companyProfit||0);
+  });
+}
+
+$("adminLoginBtn").onclick=async()=>{
+  const btn=$("adminLoginBtn"), status=$("adminLoginStatus");
+  const email=$("adminLoginEmail").value.trim(), password=$("adminLoginPassword").value;
+  if(!email||!password){status.textContent="Email ও password দিন।";return;}
+  btn.disabled=true; status.textContent="লগইন হচ্ছে…";
+  try{await auth.signInWithEmailAndPassword(email,password);status.textContent="";}
+  catch(e){status.textContent="লগইন ব্যর্থ: "+(e.message||e);}
+  finally{btn.disabled=false;}
+};
+$("adminLoginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")$("adminLoginBtn").click()});
+
+function setupAdminBanner(user,setupMode,alreadyAdmin){
+  var box=$("adminSetupBanner"); if(!box) return;
+  $("adminSetupUid").textContent=user.uid;
+  $("adminSetupCopy").onclick=function(){copyText(user.uid);};
+  if(!setupMode){ box.style.display="none"; return; }   // an admin is already registered
+  box.style.display="block";
+  $("adminSetupBtn").disabled=false; $("adminSetupMsg").textContent="";
+  $("adminSetupBtn").onclick=async function(){
+    var btn=$("adminSetupBtn"), msg=$("adminSetupMsg");
+    if(!confirm("এই অ্যাকাউন্ট ("+(user.email||user.uid)+") অ্যাডমিন হিসেবে নিবন্ধন করবেন?\nএরপর শুধু এই অ্যাকাউন্টই অ্যাডমিন পেজে ঢুকতে পারবে।")) return;
+    btn.disabled=true; msg.style.color="var(--muted)"; msg.textContent="সেভ হচ্ছে…";
+    try{
+      var all=(await db.ref("admins").once("value")).val();
+      if(all&&Object.keys(all).length&&!all[user.uid]) throw new Error("অন্য একজন আগেই অ্যাডমিন হয়ে গেছেন।");
+      await db.ref("admins/"+user.uid).set(true);
+      var ok=(await db.ref("admins/"+user.uid).once("value")).val()===true;
+      if(!ok) throw new Error("সেভ হয়নি");
+      msg.style.color="var(--accent)"; msg.textContent="";
+      $("adminSetupText").innerHTML="✅ <b>হয়ে গেছে!</b> এই অ্যাকাউন্ট এখন অ্যাডমিন হিসেবে নিবন্ধিত। এবার নিরাপদে নতুন Firebase Rules Publish করা যাবে। (এই বাটন আর কাজ করবে না।)";
+      btn.style.display="none"; toast("অ্যাডমিন হিসেবে নিবন্ধিত ✅");
+    }catch(e){
+      btn.disabled=false; msg.style.color="#ff9aa4"; msg.textContent="❌ "+(e.message||e)+" (Rules এ লেখার অনুমতি নেই হতে পারে)";
+    }
+  };
+}
+auth.onAuthStateChanged(async user=>{
+  $("adminEmail").textContent=user?(user.email||user.uid):"";
+  $("adminLogin").style.display=user?"none":"grid";
+  $("app").style.display="none";
+  if(!user){$("adminLogin").style.display="grid";return;}
+  // Only accounts listed under admins/{uid} = true in the database may open the dashboard.
+  // (A normal player who logs in here is signed out again.) The database Rules enforce the same.
+  // TRIAL SWITCH: set REQUIRE_ADMIN_FLAG to true when you are ready (after adding admins/{your UID} = true in the database).
+  // While it is false, any account that logs in here gets the dashboard (the old behaviour).
+  const REQUIRE_ADMIN_FLAG=false;
+  // Setup mode: while NO admin is registered yet (and the list can be read), the dashboard stays open so the
+  // owner can register himself with the banner below. As soon as one admin exists, only registered admins get in.
+  // If the list cannot be read (strict Rules), registration is required as well.
+  let adminsExist=false, listReadable=true;
+  try{ const all=(await db.ref("admins").once("value")).val(); adminsExist=!!(all&&Object.keys(all).length); }
+  catch(e){ listReadable=false; }
+  const needFlag=REQUIRE_ADMIN_FLAG||adminsExist||!listReadable;
+  let isAdmin=!needFlag;
+  if(needFlag){
+    try{ isAdmin=(await db.ref("admins/"+user.uid).once("value")).val()===true; }catch(e){ isAdmin=false; }
+  }
+  window.__gzSetupMode=!needFlag;
+  if(!isAdmin){
+    $("adminLogin").style.display="grid";
+    const st=$("adminLoginStatus"); if(st) st.textContent="এই অ্যাকাউন্টটি অ্যাডমিন নয়। অ্যাক্সেস নেই।";
+    try{ await auth.signOut(); }catch(e){}
+    return;
+  }
+  $("app").style.display="grid";
+  setupAdminBanner(user,!needFlag,isAdmin&&needFlag);
+  try{
+    await loadAll();
+    startRequestListeners();
+    await loadAnnouncement();
+    const errBox=$("dashboardLoadError"); if(errBox)errBox.style.display="none";
+  }
+  catch(e){
+    const msg="Dashboard load failed: "+(e.message||e);
+    toast(msg); console.error(msg,e);
+    let errBox=$("dashboardLoadError");
+    if(!errBox){errBox=document.createElement("div");errBox.id="dashboardLoadError";errBox.style.cssText="margin:12px 0;padding:12px;border:1px solid #ff6f7d;border-radius:10px;background:#32151a;color:#ffb0b7;white-space:pre-wrap;";const main=document.querySelector("#app .main");if(main)main.prepend(errBox);}
+    errBox.textContent=msg+"\nFirebase Database Rules/permission অথবা নেটওয়ার্ক পরীক্ষা করুন।";
+    errBox.style.display="block";
+  }
+});
+
+
+
+
+// ===== Admin Controls: Payment Number only in Deposit Requests; Reset only in Overview =====
+(function () {
+  const PAYMENT_PATHS = { bkash: "adminSettings/paymentNumberBkash", nagad: "adminSettings/paymentNumberNagad" };
+
+  function setStatus(id, msg, ok) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = ok ? "#16803c" : "#c62828";
+  }
+
+  function loadPaymentNumbers() {
+    if (typeof db === "undefined") return;
+    Promise.all([
+      db.ref(PAYMENT_PATHS.bkash).once("value"),
+      db.ref(PAYMENT_PATHS.nagad).once("value")
+    ]).then(function (snaps) {
+      const b = document.getElementById("depositBkashNumberInput");
+      const n = document.getElementById("depositNagadNumberInput");
+      if (b) b.value = snaps[0].val() || "";
+      if (n) n.value = snaps[1].val() || "";
+    }).catch(function (e) {
+      setStatus("depositPaymentNumberStatus", "❌ " + (e.message || e), false);
     });
-  </script>
+  }
+
+  function savePaymentNumbers() {
+    if (typeof db === "undefined") return;
+    const b = document.getElementById("depositBkashNumberInput");
+    const n = document.getElementById("depositNagadNumberInput");
+    const bkash = (b ? b.value : "").trim();
+    const nagad = (n ? n.value : "").trim();
+    if (!bkash && !nagad) {
+      setStatus("depositPaymentNumberStatus", "কমপক্ষে একটি পেমেন্ট নাম্বার দিন।", false);
+      return;
+    }
+    const btn = document.getElementById("saveDepositPaymentNumberBtn");
+    if (btn) btn.disabled = true;
+    Promise.all([
+      db.ref(PAYMENT_PATHS.bkash).set(bkash),
+      db.ref(PAYMENT_PATHS.nagad).set(nagad)
+    ]).then(function () {
+      setStatus("depositPaymentNumberStatus", "✅ বিকাশ ও নগদ ডিপোজিট নাম্বার আপডেট হয়েছে।", true);
+    }).catch(function (e) {
+      setStatus("depositPaymentNumberStatus", "❌ Save করা যায়নি: " + (e.message || e), false);
+    }).finally(function () {
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  function initAdminControls() {
+    const saveBtn = document.getElementById("saveDepositPaymentNumberBtn");
+    if (saveBtn) saveBtn.addEventListener("click", savePaymentNumbers);
+
+    loadPaymentNumbers();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAdminControls);
+  } else {
+    initAdminControls();
+  }
+})();
+
+</script>
+<script>
+(function(){
+  var d=document.getElementById('sDeposits'),w=document.getElementById('sWithdrawals'),b=document.getElementById('navReqBadge');
+  if(!d||!w||!b)return;
+  function upd(){var n=(parseInt(d.textContent,10)||0)+(parseInt(w.textContent,10)||0);b.textContent=n>99?'99+':String(n);b.classList.toggle('zero',n===0);}
+  var mo=new MutationObserver(upd);
+  [d,w].forEach(function(el){mo.observe(el,{childList:true,characterData:true,subtree:true});});
+  upd();
+})();
+</script>
 </body>
 </html>
