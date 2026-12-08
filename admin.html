@@ -194,19 +194,18 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
       <div class="card stat"><div class="label">Withdrawal requests</div><div id="sWithdrawals" class="num">—</div></div>
     </div>
     <div class="grid" style="margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="card stat"><div class="label">🏆 Shared Prize Pool (80% ফান্ড)</div><div id="sPoolBalance" class="num" style="color:#6dffa0">৳0.00</div></div>
-      <div class="card stat"><div class="label">🏦 Company Profit (20% লাভ)</div><div id="sCompanyProfit" class="num" style="color:#ffd23f">৳0.00</div></div>
+      <div class="card stat"><div class="label">🏆 Shared Prize Pool (99% লস পুল)</div><div id="sPoolBalance" class="num" style="color:#6dffa0">৳0.00</div></div>
+      <div class="card stat"><div class="label">💼 কমিশন ফান্ড (1% লস থেকে জমা)</div><div id="sCompanyProfit" class="num" style="color:#ffd23f">৳0.00</div></div>
     </div>
     <div class="section grid" style="grid-template-columns:1.2fr .8fr">
       <div class="card"><h2>Game activity</h2><div id="gameStats" class="notice">Loading…</div></div>
-      <div class="card"><h2>Security</h2><div class="notice">স্বয়ংক্রিয় ৮০/২০ Shared Prize Pool চালু আছে: প্রতিটি অনুমোদিত ডিপোজিটের ২০% সরাসরি কোম্পানি প্রফিটে এবং ৮০% শেয়ার্ড প্রাইজ পুলে জমা হয়।</div></div>
+      <div class="card"><h2>Security</h2><div class="notice">Outcome manipulation controls are intentionally not included. Use this console for transparent account management, configuration, requests and auditing.</div></div>
     </div>
     <div class="card danger-zone-card" style="margin:18px 0 0;">
       <h3 style="margin:0 0 6px;">⚠️ Danger Zone — Reset Data</h3>
       <p style="margin:0 0 10px;opacity:.82;">Admin/request/config/statistics data reset করা যাবে। <b>User Balance কোনোভাবেই কাটবে বা পরিবর্তন হবে না।</b> এই কাজ Undo করা যাবে না।</p>
       <div class="row" style="margin-bottom:10px">
-        <button id="addPoolSeedBtn" type="button" class="btn primary">➕ Add Seed to Prize Pool (80% Fund)</button>
-        <button id="resetPoolBtn" type="button" class="btn danger">🧹 Reset Prize Pool to ৳0.00</button>
+        <button id="addPoolSeedBtn" type="button" class="btn primary">➕ Add Seed to Prize Pool (99% Loss Pool)</button>
         <button id="resetAllBtn" type="button" class="btn danger">♻️ Reset Everything — Keep User Balance</button>
       </div>
       <div id="resetAllStatus" style="margin-top:8px;"></div>
@@ -314,7 +313,7 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
   <section id="games" class="page">
     <div class="bk-control-card">
       <h2 class="bk-title">🥊 বক্সিং কিং কন্ট্রোল <span style="font-size:14px;color:#aab4c1">(Settings)</span></h2>
-      <div class="notice" style="margin-bottom:6px">এই কন্ট্রোলগুলো Boxing King-এর গেম চালু/বন্ধ এবং বেট অপশন সেভ করবে। জয়-পরাজয় স্বয়ংক্রিয়ভাবে ৮০/২০ Shared Prize Pool সিস্টেমে নিয়ন্ত্রিত হয়।</div>
+      <div class="notice" style="margin-bottom:6px">এই কন্ট্রোলগুলো শুধু Boxing King-এর জন্য <code>config/boxingKing</code>-এ সেভ হবে। Flag King ও Color Gems-এর RTP/reference factor আলাদা সেটিংসে রাখা হয়েছে।</div>
 
       <div class="bk-row">
         <div><div class="bk-label">গেম চালু/বন্ধ (Enable/Disable)</div><div class="bk-help">বন্ধ করলে Boxing King-এর spin শুরু করা যাবে না।</div></div>
@@ -326,7 +325,19 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
         <input id="bkBetOptions" class="bk-input" type="text" placeholder="1.00, 2.00, 3.00, 5.00, 10.00">
       </div>
 
-
+      <div class="bk-preset-wrap">
+        <div class="bk-preset-title">RTP / Reference Factor (transparent setting)</div>
+        <div class="bk-help" style="margin-bottom:8px">এটি configuration/reference value হিসেবে সেভ হবে; এটি player-এর win/lose outcome গোপনে নিয়ন্ত্রণ করে না।</div>
+        <select id="bkRtpFactor" class="bk-input">
+          <option value="0.4">0.4x</option>
+          <option value="0.5">0.5x</option>
+          <option value="0.6">0.6x</option>
+          <option value="0.7">0.7x</option>
+          <option value="1.0" selected>1.0x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2.0">2.0x</option>
+        </select>
+      </div>
 
       <button id="saveConfig" class="bk-save" type="button">বক্সিং কিং সেটিংস সেভ করুন</button>
       <div id="configMsg" class="bk-status"></div>
@@ -341,11 +352,40 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
         <div id="avConfigMsg" class="bk-status">র‍্যান্ডম মোড চালু।</div>
       </div>
 
-
+      <div class="bk-control-card" style="margin-top:14px;padding:14px;border-color:rgba(255,204,0,.25);">
+        <h3 class="bk-title" style="font-size:17px;">🏁 Flag King — আলাদা RTP / Reference Factor</h3>
+        <div class="notice" style="margin-bottom:10px">Flag King-এর সেটিং আলাদাভাবে <code>config/flagKing/rtpFactor</code>-এ সেভ হবে। এটি Boxing King ও Color Gems-এর সেটিং থেকে পৃথক reference/configuration value; এটি নিজে থেকে game outcome নিয়ন্ত্রণ করে না।</div>
+        <div class="bk-preset-wrap">
+          <div class="bk-preset-title">Flag King RTP / Reference Factor</div>
+          <select id="fkRtpFactor" class="bk-input">
+            <option value="0.4">0.4x</option>
+            <option value="0.5">0.5x</option>
+            <option value="0.6">0.6x</option>
+            <option value="0.7">0.7x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2.0">2.0x</option>
+          </select>
+        </div>
+        <button id="saveFkConfig" class="bk-save" type="button" style="margin-top:10px;">Flag King RTP সেভ করুন</button>
+        <div id="fkConfigMsg" class="bk-status"></div>
+      </div>
 
       <div class="bk-control-card" style="margin-top:14px;padding:14px;border-color:rgba(116,180,255,.25);">
-        <h3 class="bk-title" style="font-size:17px;">💎 Color Gems — Scatter ও Free Spin কন্ট্রোল</h3>
-        <div class="notice" style="margin-bottom:10px">Color Gems-এর জয়-পরাজয় স্বয়ংক্রিয়ভাবে ৮০/২০ Shared Prize Pool দ্বারা নিয়ন্ত্রিত হয়। নিচ থেকে শুধু Scatter এবং Free Spin সেটিংস পরিবর্তন করতে পারবেন।</div>
+        <h3 class="bk-title" style="font-size:17px;">💎 Color Gems — RTP ও Scatter/Free Spin</h3>
+        <div class="notice" style="margin-bottom:10px">Color Gems-এর RTP Factor আলাদা। এটি <code>config/colorGems/rtpFactor</code>-এ সেভ হবে এবং Boxing King/Flag King-এর RTP Factor পরিবর্তন করবে না।</div>
+        <div class="bk-preset-wrap">
+          <div class="bk-preset-title">Color Gems RTP / Reference Factor</div>
+          <select id="cgRtpFactor" class="bk-input">
+            <option value="0.4">0.4x</option>
+            <option value="0.5">0.5x</option>
+            <option value="0.6">0.6x</option>
+            <option value="0.7">0.7x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2.0">2.0x</option>
+          </select>
+        </div>
         <div class="bk-preset-wrap" style="margin-top:12px">
           <div class="bk-preset-title">⭐ Scatter / Free Spin সেটিং</div>
           <div class="notice" style="margin-bottom:8px">প্রতি রাউন্ডে ৩টি বা বেশি Scatter মিলে Free Spin চালু হওয়ার সম্ভাবনা এই সংখ্যাই। মাঝে মাঝে ১–২টি Scatter আপনাআপনি পড়বে (কোনো বোনাস ছাড়া)। Free Spin-এ ব্যালেন্স থেকে টাকা কাটে না, জয় গুণক অনুযায়ী বাড়ে।</div>
@@ -426,21 +466,9 @@ $("addPoolSeedBtn").onclick=async()=>{
   if(raw===null) return;
   const amt=Number(raw);
   if(!Number.isFinite(amt)||amt<=0){toast("সঠিক পরিমাণ দিন");return;}
-  await db.ref("gamePool").transaction(pool=>{
-    const p=Object.assign({availableBalance:0,poolCap:0,companyProfit:0,totalDeposited:0},pool||{});
-    p.poolCap=Number((Math.max(0,Number(p.poolCap||0))+amt).toFixed(2));
-    p.availableBalance=Number((Math.max(0,Number(p.availableBalance||0))+amt).toFixed(2));
-    p.updatedAt=Date.now();
-    return p;
-  });
-  await audit("add_pool_seed","gamePool",JSON.stringify({added:amt}));
+  await db.ref("gamePool/availableBalance").transaction(v=>Number((Number(v||0)+amt).toFixed(2)));
+  await audit("add_pool_seed","gamePool/availableBalance",JSON.stringify({added:amt}));
   toast("Prize Pool-এ ৳"+amt+" যোগ হয়েছে");
-};
-$("resetPoolBtn").onclick=async()=>{
-  if(!confirm("Shared Prize Pool (80% ফান্ড) এবং Company Profit রিসেট করে ৳0.00 করবেন?")) return;
-  await db.ref("gamePool").set({availableBalance:0,poolCap:0,companyProfit:0,totalDeposited:0,updatedAt:Date.now()});
-  await audit("reset_game_pool","gamePool","Reset pool and profit to 0.00");
-  toast("Prize Pool ৳0.00 করা হয়েছে");
 };
 
 async function loadAll(){
@@ -697,7 +725,7 @@ window.requestAction=async(type,id,status)=>{
       return;
     }
 
-    // Deposit approval: credit balance first, split 80% to gamePool & 20% to companyProfit, then remove request.
+    // Deposit approval: 100% goes to user balance; Shared Prize Pool (99%) & Commission Fund (1%) come from game losses.
     if(status==="approved" && type==="deposits"){
       const uid=String(processed.uid||"");
       const amount=Number(processed.amount);
@@ -730,17 +758,10 @@ window.requestAction=async(type,id,status)=>{
         throw new Error("Balance/turnover update was not committed");
       }
 
-      // 80/20 Closed-Loop Prize Pool Split: 20% Company Profit, 80% Shared User Prize Pool & Pool Cap
-      const companyShare = Number((amount * 0.20).toFixed(2));
-      const poolShare = Number((amount - companyShare).toFixed(2));
+      // Deposit stays 100% in user balance; Shared Prize Pool (99%) & Commission Fund (1%) are fed from game losses
       await db.ref("gamePool").transaction(pool => {
-        const p = Object.assign({ availableBalance: 0, poolCap: 0, companyProfit: 0, totalDeposited: 0 }, pool || {});
-        const baseCap = Math.max(0, Number(p.poolCap != null ? p.poolCap : (p.availableBalance || 0)));
-        const newCap = Number((baseCap + poolShare).toFixed(2));
-        p.poolCap = newCap;
-        p.availableBalance = Number(Math.min(newCap, Math.max(0, Number(p.availableBalance || 0)) + poolShare).toFixed(2));
-        p.companyProfit = Number((Math.max(0, Number(p.companyProfit || 0)) + companyShare).toFixed(2));
-        p.totalDeposited = Number((Math.max(0, Number(p.totalDeposited || 0)) + amount).toFixed(2));
+        const p = Object.assign({ availableBalance: 0, companyProfit: 0, totalDeposited: 0 }, pool || {});
+        p.totalDeposited = Number((Number(p.totalDeposited || 0) + amount).toFixed(2));
         p.updatedAt = approvedAt;
         return p;
       });
@@ -966,7 +987,11 @@ function renderConfig(){
   $("bkEnabled").checked=c.enabled!==false;
   const bets=Array.isArray(c.betOptions)?c.betOptions:(typeof c.betOptions==="string"?c.betOptions.split(",").map(Number).filter(Number.isFinite):[1,2,3,5,10]);
   $("bkBetOptions").value=bets.join(", ");
+  $("bkRtpFactor").value=c.rtpFactor!=null?String(c.rtpFactor):"1.0";
+  const fk=flagKingConfig||{};
+  $("fkRtpFactor").value=fk.rtpFactor!=null?String(fk.rtpFactor):"1.0";
   const cg=colorGemsConfig||{};
+  $("cgRtpFactor").value=cg.rtpFactor!=null?String(cg.rtpFactor):"1.0";
   $("cgScatterEnabled").value=cg.scatterEnabled===false?"false":"true";
   $("cgScatterChance").value=cg.scatterChancePct!=null?String(cg.scatterChancePct):"0.7";
   $("cgScatterFreeSpins").value=cg.scatterFreeSpins!=null?String(cg.scatterFreeSpins):"10";
@@ -981,8 +1006,10 @@ function renderConfig(){
 
 $("saveConfig").onclick=async()=>{
   const bets=$("bkBetOptions").value.split(",").map(x=>Number(x.trim())).filter(x=>Number.isFinite(x)&&x>0);
+  const rtpFactor=Number($("bkRtpFactor").value);
   if(!bets.length){toast("কমপক্ষে একটি valid bet option দিন");return}
-  const out={enabled:$("bkEnabled").checked,betOptions:bets};
+  if(!Number.isFinite(rtpFactor)||rtpFactor<=0){toast("Valid RTP/reference factor নির্বাচন করুন");return}
+  const out={enabled:$("bkEnabled").checked,betOptions:bets,rtpFactor};
   try{
     await db.ref("config/boxingKing").update(out);
     boxingConfig=Object.assign({},boxingConfig,out);
@@ -1017,9 +1044,22 @@ $("saveAvConfig").onclick=async()=>{
   }
 };
 
-
+$("saveFkConfig").onclick=async()=>{
+  const rtpFactor=Number($("fkRtpFactor").value);
+  if(!Number.isFinite(rtpFactor)||rtpFactor<=0){toast("Valid Flag King RTP/reference factor নির্বাচন করুন");return}
+  const out={rtpFactor};
+  try{
+    await db.ref("config/flagKing").update(out);
+    flagKingConfig=Object.assign({},flagKingConfig,out);
+    await audit("update_flag_king_config","config/flagKing",JSON.stringify(out));
+    $("fkConfigMsg").textContent="Saved successfully";
+    toast("Flag King RTP settings saved");
+  }catch(e){$("fkConfigMsg").textContent="Save failed: "+e.message;toast(e.message)}
+};
 
 $("saveCgConfig").onclick=async()=>{
+  const rtpFactor=Number($("cgRtpFactor").value);
+  if(!Number.isFinite(rtpFactor)||rtpFactor<=0){toast("Valid Color Gems RTP/reference factor নির্বাচন করুন");return}
   const num=(id,min,max,label)=>{const v=Number($(id).value);if(!Number.isFinite(v)||v<min||v>max){toast(label+" অবশ্যই "+min+" থেকে "+max+"-এর মধ্যে হতে হবে");return null}return v};
   const scatterChancePct=num("cgScatterChance",0,10,"Scatter সম্ভাবনা");if(scatterChancePct===null)return;
   const scatterFreeSpins=num("cgScatterFreeSpins",1,50,"Free Spin সংখ্যা");if(scatterFreeSpins===null)return;
@@ -1027,7 +1067,7 @@ $("saveCgConfig").onclick=async()=>{
   const scatterWinMult=num("cgScatterWinMult",1,5,"জয়ের গুণক");if(scatterWinMult===null)return;
   const scatterMaxSpins=num("cgScatterMaxSpins",1,100,"সর্বোচ্চ Free Spin");if(scatterMaxSpins===null)return;
   const scatterMaxWinX=num("cgScatterMaxWinX",1,500,"সর্বোচ্চ জয়");if(scatterMaxWinX===null)return;
-  const out={scatterEnabled:$("cgScatterEnabled").value!=="false",scatterChancePct,scatterFreeSpins:Math.round(scatterFreeSpins),scatterRetrigger:Math.round(scatterRetrigger),scatterWinMult,scatterMaxSpins:Math.round(scatterMaxSpins),scatterMaxWinX};
+  const out={rtpFactor,scatterEnabled:$("cgScatterEnabled").value!=="false",scatterChancePct,scatterFreeSpins:Math.round(scatterFreeSpins),scatterRetrigger:Math.round(scatterRetrigger),scatterWinMult,scatterMaxSpins:Math.round(scatterMaxSpins),scatterMaxWinX};
   try{
     await db.ref("config/colorGems").update(out);
     colorGemsConfig=Object.assign({},colorGemsConfig,out);
