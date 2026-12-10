@@ -199,14 +199,13 @@ body{background:radial-gradient(circle at 20% -10%,#3a22a8 0,#150f55 38%,#080620
     </div>
     <div class="section grid" style="grid-template-columns:1.2fr .8fr">
       <div class="card"><h2>Game activity</h2><div id="gameStats" class="notice">Loading…</div></div>
-      <div class="card"><h2>Security</h2><div class="notice">নতুন ডিপোজিটের ১০০% ইউজারের Main Balance-এ যোগ হয়। ডিপোজিট থেকে Prize Pool বা Commission Fund-এ টাকা যোগ হয় না। বর্তমান Client-side গেমে বেট/উইন হিসাব এখনো সম্পূর্ণ server-authoritative নয়।</div></div>
+      <div class="card"><h2>Security</h2><div class="notice">নতুন ডিপোজিটের ১০০% ইউজারের Main Balance-এ যোগ হয়। ডিপোজিট থেকে Prize Pool বা Commission Fund-এ টাকা যোগ হয় না। Cloud Functions Deploy না হওয়া পর্যন্ত বেট, গেমের ফলাফল, Wallet ও Prize Pool পুরোপুরি server-authoritative নয়। এই অবস্থায় Seed Pool বন্ধ রাখা হয়েছে; বাস্তব অর্থের নিরাপত্তা নিশ্চিত বলে ধরা যাবে না।</div></div>
     </div>
     <div class="card danger-zone-card" style="margin:18px 0 0;">
       <h3 style="margin:0 0 6px;">⚠️ Danger Zone — Reset Data</h3>
       <p style="margin:0 0 10px;opacity:.82;">Admin/request/config/statistics data reset করা যাবে। <b>User Balance কোনোভাবেই কাটবে বা পরিবর্তন হবে না।</b> এই কাজ Undo করা যাবে না।</p>
       <div class="row" style="margin-bottom:10px">
-        <button id="addPoolSeedBtn" type="button" class="btn primary" style="display:none" disabled>➕ Prize Pool-এ Seed যোগ (বন্ধ)</button>
-        <button id="resetPoolBtn" type="button" class="btn danger" style="display:none" disabled>🧹 Prize Pool Reset (বন্ধ)</button>
+<button id="resetPoolBtn" type="button" class="btn danger" style="display:none" disabled>🧹 Prize Pool + Commission Reset</button>
         <button id="resetAllBtn" type="button" class="btn danger">♻️ Reset Everything — Keep User Balance</button>
       </div>
       <div id="resetAllStatus" style="margin-top:8px;"></div>
@@ -421,26 +420,26 @@ async function resetEverythingKeepBalance(){
   }finally{ if(btn) btn.disabled=false; }
 }
 $("resetAllBtn").onclick=resetEverythingKeepBalance;
-$("addPoolSeedBtn").onclick=async()=>{
-  const raw=prompt("Shared Prize Pool-এ কত টাকা (৳) যোগ করবেন?");
-  if(raw===null) return;
-  const amt=Number(raw);
-  if(!Number.isFinite(amt)||amt<=0){toast("সঠিক পরিমাণ দিন");return;}
-  await db.ref("gamePool").transaction(pool=>{
-    const p=Object.assign({availableBalance:0,poolCap:0,companyProfit:0,totalDeposited:0},pool||{});
-    p.poolCap=Number((Math.max(0,Number(p.poolCap||0))+amt).toFixed(2));
-    p.availableBalance=Number((Math.max(0,Number(p.availableBalance||0))+amt).toFixed(2));
-    p.updatedAt=Date.now();
-    return p;
-  });
-  await audit("add_pool_seed","gamePool",JSON.stringify({added:amt}));
-  toast("Prize Pool-এ ৳"+amt+" যোগ হয়েছে");
-};
+// Pool seeding is deliberately removed: the shared pool must not receive outside funds.
 $("resetPoolBtn").onclick=async()=>{
-  if(!confirm("Shared Prize Pool (99% Net Loss allocation) এবং Commission Fund রিসেট করে ৳0.00 করবেন?")) return;
-  await db.ref("gamePool").set({availableBalance:0,poolCap:0,companyProfit:0,totalDeposited:0,updatedAt:Date.now()});
-  await audit("reset_game_pool","gamePool","Reset pool and profit to 0.00");
-  toast("Prize Pool ৳0.00 করা হয়েছে");
+  const btn=$("resetPoolBtn");
+  if(!auth.currentUser) { toast("Admin login প্রয়োজন"); return; }
+  if(!confirm("নিশ্চিত? Shared Prize Pool (99%) এবং Company Commission Fund (1%) — দুটোই ৳0.00 হবে। User Balance পরিবর্তন হবে না।")) return;
+  const typed=prompt("নিরাপত্তার জন্য CLEAR POOLS লিখুন:");
+  if(typed!=="CLEAR POOLS"){ if(typed!==null) toast("Reset বাতিল করা হয়েছে"); return; }
+  btn.disabled=true;
+  try{
+    await db.ref("gamePool").update({
+      availableBalance:0,
+      companyProfit:0,
+      updatedAt:firebase.database.ServerValue.TIMESTAMP
+    });
+    await audit("reset_game_pools","gamePool/availableBalance,gamePool/companyProfit","Cleared shared prize pool and company commission; user balances unchanged");
+    toast("দুটি Pool-ই ৳0.00 করা হয়েছে");
+  }catch(e){
+    console.error("Pool reset failed:",e);
+    toast("Pool Reset ব্যর্থ: "+(e.message||e));
+  }finally{ btn.disabled=false; }
 };
 
 async function loadAll(){
@@ -1161,6 +1160,8 @@ auth.onAuthStateChanged(async user=>{
     return;
   }
   $("app").style.display="grid";
+  const poolResetControl=$("resetPoolBtn");
+  if(poolResetControl){ poolResetControl.style.display="inline-flex"; poolResetControl.disabled=false; }
   setupAdminBanner(user,!needFlag,isAdmin&&needFlag);
   try{
     await loadAll();
