@@ -714,7 +714,7 @@ window.requestAction=async(type,id,status)=>{
         const user=Object.assign({},u||{});
         const currentBalance=Number(user.balance||0);
         if(!Number.isFinite(currentBalance)){ return; }
-        user.balance=currentBalance+amount;
+        user.balance=Number(((Math.round((currentBalance+Number.EPSILON)*100)+Math.round((amount+Number.EPSILON)*100))/100).toFixed(2));
         if(depMult>0){
           const t=user.bonusTurnover||{};
           const oldRequired=Math.max(0,Number(t.required||0));
@@ -1091,8 +1091,10 @@ function startRequestListeners(){
   });
   db.ref("gamePool").on("value",snap=>{
     const p=snap.val()||{};
-    if($("sPoolBalance")) $("sPoolBalance").textContent="৳"+money(p.availableBalance||0);
-    if($("sCompanyProfit")) $("sCompanyProfit").textContent="৳"+money(p.companyProfit||0);
+    const poolVal=Math.round((Number(p.availableBalance||0)+Number.EPSILON)*100)/100;
+    const commVal=Math.round((Number(p.companyProfit||0)+Number.EPSILON)*100)/100;
+    if($("sPoolBalance")) $("sPoolBalance").textContent="৳"+money(poolVal);
+    if($("sCompanyProfit")) $("sCompanyProfit").textContent="৳"+money(commVal);
   });
 }
 
